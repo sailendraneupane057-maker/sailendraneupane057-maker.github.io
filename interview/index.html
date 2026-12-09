@@ -55,6 +55,13 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   <nav class="tabs" aria-label="Sections"><a href="#interview">Interview</a><a href="#live">Live interview</a><a href="#module">Questions</a><a href="#profile">Candidate</a><a href="#results">Results</a><a href="#guide">How it's marked</a></nav>
 </div></header>
 
+<style>
+#gcal{position:fixed;inset:0;z-index:60;background:rgba(14,5,9,.9);color:#fff}
+#gcal .gdot{position:absolute;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#e5372b;box-shadow:0 0 0 10px #e5372b44;animation:blink 1s infinite;transition:top .4s}
+#gcal .gmsg{position:absolute;left:50%;transform:translateX(-50%);width:min(90vw,560px);text-align:center;font:700 20px/1.35 Manrope,sans-serif;transition:top .4s}
+.rt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rt span{background:var(--soft);border-radius:8px;padding:5px 10px;font-size:14px;white-space:nowrap}.rt b{font-variant-numeric:tabular-nums}
+</style>
+<div id="gcal" hidden><div class="gdot"></div><p class="gmsg"></p></div>
 <section id="v-interview" class="view">
 <style>
 .room{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 48px}
@@ -111,6 +118,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
       <div class="hint" id="hint" hidden></div>
     </div>
     <div class="chips" id="chips"></div>
+    <div class="rt" id="rt" hidden aria-live="off"></div>
     <div class="mic"><span>Microphone</span><div class="bar"><i id="micBar"></i></div><span id="micTxt">off</span></div>
   </div></div>
 
@@ -127,6 +135,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
       </div>
       <p class="small" id="spTest" style="margin:12px 0 0" aria-live="polite"></p>
       <p class="small muted" id="sessInfo" style="margin:14px 0 0"></p>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+        <h3 style="font-size:19px">Quick practice</h3>
+        <p class="small muted" style="margin:6px 0 10px">A short session of 1, 2 or 3 questions, without the audio and passport checks. Same timing and marking.</p>
+        <label class="f" style="max-width:320px">Topic<select id="qTopic" class="topicSel"></select></label>
+        <div class="btns" style="margin-top:10px"><button class="btn ghost" data-quick="1">1 question</button><button class="btn ghost" data-quick="2">2 questions</button><button class="btn ghost" data-quick="3">3 questions</button></div>
+      </div>
     </div>
 
     <div class="card" id="pQ" hidden>
@@ -196,8 +210,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
     <div class="btns" style="margin-top:14px"><button class="btn" id="lStart">Start live interview</button><button class="btn rec" id="lTalk" hidden>Answer</button><button class="btn ghost" id="lDone" hidden>I've finished answering</button><button class="btn ghost" id="lEnd" hidden>End interview</button></div>
     <p class="small" id="lNote" style="margin:10px 0 0"></p>
     <div class="lset">
-      <label class="f">Main questions<select id="lN"><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option></select></label>
+      <label class="f">Main questions<select id="lN"><option value="1">1 (quick)</option><option value="2">2 (quick)</option><option value="3">3 (quick)</option><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option></select></label>
       <label class="f">Follow-up questions<select id="lFu"><option value="2">Up to 2 per question</option><option value="1">Up to 1 per question</option><option value="0">None</option></select></label>
+      <label class="f">Topic<select id="lTopic" class="topicSel"></select></label>
       <label class="f" id="lAiWrap" hidden>Follow-ups written by<select id="lAi"><option value="1">AI (Claude)</option><option value="0">Built-in rules</option></select></label>
     </div>
     <p class="small muted" style="margin:12px 0 0">Your turn ends when you stop talking for about 3 seconds, or press “I've finished answering”. You can ask the interviewer to repeat a question. Headphones stop the interviewer's voice reaching your microphone.</p>
@@ -256,6 +271,7 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
         <label class="f wide">Interviewer voice<select id="sVoice"><option value="">Best British voice available</option></select></label>
         <label class="f">Voice speed<select id="sRate"><option value="0.85">Slow</option><option value="0.95">Normal</option><option value="1.05">Brisk</option></select></label>
         <label class="f">Read questions aloud<select id="sRead"><option value="1">Yes</option><option value="0">No, on screen only</option></select></label>
+        <label class="f wide">Live feedback while answering<select id="sRt"><option value="1">Show camera eye contact, pace, um/uh and pauses</option><option value="0">Hide, like the real interview</option></select></label>
         <label class="f wide">Start with the audio check and passport declaration<select id="sId"><option value="1">Yes, as in CAS Shield</option><option value="0">No</option></select></label>
       </div>
       <p class="small muted" style="margin:14px 0 0">Real CAS Shield timings vary by university. Match these to what your invitation says.</p>
@@ -432,6 +448,19 @@ const CAT_ORDER=['background','course','university','uk','career','finance','liv
 const CORE=['course','university','uk','career','finance'];
 const GENERIC=['world class','high quality education','quality education','good education','good university','best university','best education','multicultural','diverse culture','my dream','dream country','very good','famous','reputed','highly ranked','better opportunities','great opportunities','good opportunities','better future','good future','developed country','advanced technology'];
 const UNSURE=["i don't know","i do not know",'not sure',"i don't remember",'i forgot','no idea',"can't remember","i am not aware","i'm not aware"];
+const NEG=/\b(not|never|no|don'?t|do not|won'?t|will not|am not|i'?m not|isn'?t|without|nor)\b/;
+function riskHit(re,n){const m=re.exec(n);return!!m&&!NEG.test(n.slice(Math.max(0,m.index-45),m.index))}
+const PRESUME_WORK=/part[- ]?time job|balance (your )?stud(y|ies) and (a |your )?(part[- ]?time )?job|plan(ning)? to work in the uk|secure a part[- ]?time|work(ing)? part[- ]?time|work(ing)? while stud|stud(y|ies) and job|job in the uk|working and studying|work in the uk/i;
+function updateFacts(f,text){if(!f)return;const n=norm(text);
+ if(/\b(not|never|no|don'?t|do not|won'?t|will not|am not|i'?m not)\b.{0,30}\b(work|working|job|part time)\b|\bfocus (only |fully |entirely )?on (my )?stud|\bno (plan|plans|intention|need) to work\b/.test(n))f.noWork=true;
+ else if(/\b(will|plan to|planning to|want to|going to|would like to)\b.{0,20}\b(work|part time)\b/.test(n))f.work=true}
+const SIMSTOP=new Set('what your have will this that with from about would which there their they them been does into when where also some more most than were could should while those these after before being doing make made'.split(' '));
+const simWords=t=>new Set(words(t).filter(w=>w.length>3&&!SIMSTOP.has(w)));
+function similarQ(a,b){const A=simWords(a),B=simWords(b);if(A.size<2||B.size<2)return false;let i=0;for(const w of A)if(B.has(w))i++;return i>=3&&i/(A.size+B.size-i)>=0.5}
+function adaptQ(q,used,facts){
+ if(!facts||!facts.noWork||!PRESUME_WORK.test(q.text))return q;
+ const pool=QUESTIONS.filter(x=>!PRESUME_WORK.test(x.text)&&!used.some(u=>u.id===x.id||similarQ(u.text,x.text))),alt=shuffle(pool.filter(x=>x.cat==q.cat))[0]||shuffle(pool)[0];
+ return alt?Object.assign({},alt):null}
 const RISKS=[
  [/\b(agent|agency|consultancy|consultant|counsellor|counselor)\b.{0,40}\b(suggest|chose|choose|told|recommend|select|decid)/,'An agent or consultancy chose for you. Assessors want to hear that you researched and chose it yourself.'],
  [/\b(earn|make|making|earning) (some |good |enough )?(money|income)\b|\bpay (for )?(my |the )?(fees|tuition|rent|living)\b.{0,25}\b(work|working|job)\b|\bpart time (job|work)\b.{0,30}\b(fees|tuition)\b|\bwork full time\b/,'Talks about earning money or paying costs by working in the UK. Relying on UK work to fund study is a serious credibility concern.'],
@@ -752,7 +781,7 @@ function parseModule(raw){
 }
 
 /* ---------- state ---------- */
-const DEF={count:16,order:'cover',prep:30,ans:0,mode:'strict',voice:'',rate:0.95,read:1,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1};
+const DEF={count:16,order:'cover',prep:30,ans:0,mode:'strict',voice:'',rate:0.95,read:1,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:''};
 let settings=Object.assign({},DEF,store.get('settings.v3',{}));
 let modText=store.get('moduleText.v3',SAMPLE);
 let QUESTIONS=[];try{QUESTIONS=parseModule(modText)}catch(e){QUESTIONS=parseModule(SAMPLE)}
@@ -792,9 +821,9 @@ $('#modApply').onclick=()=>applyModule($('#modText').value);
 $('#modSample').onclick=()=>applyModule(SAMPLE,'the YSJU question bank');
 $('#modFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyModule(String(r.result),f.name);r.readAsText(f);e.target.value=''};
 function bindSettings(){
- const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi'};
+ const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',lTopic:'liveTopic'};
  for(const [id,k] of Object.entries(map)){const el=$('#'+id);el.value=String(settings[k]);
-  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v3',settings);renderModule()}}}
+  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v3',settings);renderModule()}}}
 
 /* ---------- profile ---------- */
 function bindProfile(){const f=$('#pf');for(const el of f.elements){if(!el.name)continue;el.value=profile[el.name]??'';el.oninput=()=>{profile[el.name]=el.value;store.set('profile',profile)}}f.onsubmit=e=>e.preventDefault()}
@@ -831,16 +860,48 @@ function camBlocked(msg){
   :msg+' You can still practise without the camera; camera marks will be left out.';
  $('#btnBegin').disabled=false;$('#btnBegin').textContent='Begin without camera';renderChecklist();
 }
-function setupAudio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);abuf=new Float32Array(an.fftSize);setInterval(audioTick,100)}catch(e){}}
-function audioTick(){
- if(!an)return;an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];
- const db=20*Math.log10(Math.sqrt(s/abuf.length)+1e-9);
- floor=db<floor?floor*0.7+db*0.3:Math.min(floor+0.05,-30);
- const speaking=db>Math.max(floor+12,-55);if(speaking&&S.phase=='setup')micHeard=true;
- micLvl=clamp((db+65)/50);
- const a=S.cur;if(a&&S.phase=='answer'){const u=a.au,t=performance.now()-a.t0;u.n++;
-  if(speaking){u.voiced+=100;u.lvl+=db;u.lvlN++;if(u.first==null)u.first=t;else{if(u.run>=2500)u.longP++;u.maxSil=Math.max(u.maxSil,u.run)}u.run=0;u.last=t}else u.run+=100;}
+const AU={ring:[],floor:-60,hang:0,prevF0:0,prevB:null,stableMs:0,gap:0,frames:0,y:null,r:null,bands:null,spec:null,dbg:{fill:0,fills:[]}};
+function setupAudio(){try{
+ ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(stream);
+ an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;src.connect(an);AU.spec=new Float32Array(an.frequencyBinCount);
+ const pr=ac.createScriptProcessor(2048,1,1);src.connect(pr);const z=ac.createGain();z.gain.value=0;pr.connect(z);z.connect(ac.destination);
+ pr.onaudioprocess=e=>{try{audioFrame(e.inputBuffer.getChannelData(0),e.inputBuffer.sampleRate)}catch(err){}};AU.proc=pr;
+}catch(e){}}
+function pitchOf(x,sr){
+ const ds=Math.max(1,Math.round(sr/16000)),M=Math.floor(x.length/ds);if(!AU.y||AU.y.length!=M)AU.y=new Float32Array(M);const y=AU.y;
+ let mean=0;for(let i=0;i<M;i++){y[i]=x[i*ds];mean+=y[i]}mean/=M;for(let i=0;i<M;i++)y[i]-=mean;
+ const fs=sr/ds,lo=Math.max(2,Math.floor(fs/420)),hi=Math.min(Math.floor(fs/70),M-64);if(!AU.r||AU.r.length<hi+2)AU.r=new Float32Array(hi+2);const r=AU.r;let best=0;
+ for(let l=lo;l<=hi;l++){let c=0,e1=0,e2=0;for(let i=0;i+l<M;i++){const a=y[i],b=y[i+l];c+=a*b;e1+=a*a;e2+=b*b}r[l]=c/Math.sqrt(e1*e2+1e-12);if(r[l]>best)best=r[l]}
+ if(best<0.55)return 0;
+ for(let l=lo+1;l<hi;l++)if(r[l]>=0.9*best&&r[l]>=r[l-1]&&r[l]>=r[l+1]){const d=r[l-1]-2*r[l]+r[l+1],off=d?0.5*(r[l-1]-r[l+1])/d:0;return fs/(l+off)}
+ return 0;
 }
+function audioFrame(x,sr){
+ const N=x.length,ms=N/sr*1000;let s=0;for(let i=0;i<N;i++)s+=x[i]*x[i];
+ const db=10*Math.log10(s/N+1e-12);
+ AU.ring.push(db);if(AU.ring.length>140)AU.ring.shift();
+ if(++AU.frames%6==0){const b=[...AU.ring].sort((p,q)=>p-q);AU.floor=Math.min(-28,Math.max(-95,b[Math.floor(b.length*0.15)]))}
+ const loud=db>Math.max(AU.floor+10,-62);if(loud)AU.hang=4;else if(AU.hang>0)AU.hang--;
+ const speech=loud||AU.hang>0;micLvl=clamp((db+70)/50);if(loud&&S.phase=='setup')micHeard=true;
+ let f0=0,flux=99;
+ if(loud){f0=pitchOf(x,sr);
+  if(an){an.getFloatFrequencyData(AU.spec);const bw=sr/an.fftSize,B=AU.bands||(AU.bands=new Float32Array(16));
+   for(let k=0;k<16;k++){const i1=Math.max(1,Math.floor(100*Math.pow(40,k/16)/bw)),i2=Math.max(i1+1,Math.floor(100*Math.pow(40,(k+1)/16)/bw));let sum=0;for(let i=i1;i<i2;i++)sum+=Math.max(AU.spec[i],-140);B[k]=sum/(i2-i1)}
+   if(AU.prevB){let d=0;for(let k=0;k<16;k++)d+=Math.abs(B[k]-AU.prevB[k]);flux=d/16}AU.prevB=Float32Array.from(B)}}
+ else AU.prevB=null;
+ const stable=f0>0&&AU.prevF0>0&&Math.abs(f0-AU.prevF0)/AU.prevF0<0.06&&flux<4.5;
+ if(stable){AU.stableMs+=ms;AU.gap=0}
+ else if(AU.stableMs>0&&AU.gap==0&&f0>0){AU.gap=1;AU.stableMs+=ms}
+ else{if(AU.stableMs>=330&&AU.stableMs<=3500)fillerEvent(AU.stableMs,AU.prevF0);AU.stableMs=0;AU.gap=0}
+ AU.prevF0=f0;
+ const a=S.cur;if(a&&S.phase=='answer'){const u=a.au,t=performance.now()-a.t0;u.n++;
+  if(speech){u.voiced+=ms;u.lvl+=db;u.lvlN++;
+   if(u.first==null){u.first=t;u.segs=1}
+   else if(u.run>=450){u.segs++;if(u.run>=1000)u.pauses++;if(u.run>=2500)u.longP++;u.maxSil=Math.max(u.maxSil,u.run)}
+   u.run=0;u.last=t}
+  else u.run+=ms}
+}
+function fillerEvent(dur,f0){AU.dbg.fill++;AU.dbg.fills.push(Math.round(dur));const a=S.cur;if(a&&S.phase=='answer'){a.au.fill++;a.au.fillMs+=dur}}
 async function makeLm(cls,fs,opts){try{return await cls.createFromOptions(fs,Object.assign({},opts,{baseOptions:Object.assign({},opts.baseOptions,{delegate:'GPU'})}))}catch(e){return await cls.createFromOptions(fs,Object.assign({},opts,{baseOptions:Object.assign({},opts.baseOptions,{delegate:'CPU'})}))}}
 async function loadVision(){
  if(visionState!='idle')return;visionState='loading';hint('Loading the face and posture checker…');
@@ -857,7 +918,7 @@ let hintT=null;function hint(t,ms){const h=$('#hint');clearTimeout(hintT);if(!t)
 let lastRun=0,lastVT=-1,poseTick=0,lastUi=0,lastLight=0,prevC=null;
 function loop(now){
  if(!camOn)return;
- if(video.readyState>=2&&now-lastRun>=90&&video.currentTime!==lastVT){const dt=lastRun?now-lastRun:90;lastRun=now;lastVT=video.currentTime;
+ if(video.readyState>=2&&now-lastRun>=45&&video.currentTime!==lastVT){const dt=lastRun?now-lastRun:90;lastRun=now;lastVT=video.currentTime;
   if(ov.width!==video.videoWidth){ov.width=video.videoWidth||640;ov.height=video.videoHeight||480}
   let fr=null,pr=null;try{if(face)fr=face.detectForVideo(video,now)}catch(e){}
   try{if(pose&&(poseTick++%3==0))pr=pose.detectForVideo(video,now)}catch(e){}
@@ -872,6 +933,7 @@ function measureLight(){try{lctx.drawImage(video,0,0,64,48);const d=lctx.getImag
  if(lastSt&&lastSt.box){const b=lastSt.box,x0=Math.floor(b[0]*64),y0=Math.floor(b[1]*48),x1=Math.ceil(b[2]*64),y1=Math.ceil(b[3]*48);let fs=0,fn=0;for(let y=Math.max(0,y0);y<Math.min(48,y1);y++)for(let x=Math.max(0,x0);x<Math.min(64,x1);x++){const i=(y*64+x)*4;fs+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];fn++}if(fn)F=fs/fn}
  const v=F??L;light={L,F,backlit:F!=null&&L>90&&F<L*0.72,ok:v>=65&&v<=215&&!(F!=null&&L>90&&F<L*0.72)}}catch(e){}}
 function bsMap(c){const m={};(c||[]).forEach(x=>m[x.categoryName]=x.score);return m}
+const GZ={s:null,base:null};
 function analyse(fr,pr){
  const W=video.videoWidth||640,H=video.videoHeight||480;
  const st={faces:0,face:false,known:!!face};
@@ -886,13 +948,17 @@ function analyse(fr,pr){
   const fw=Math.hypot(rc.x-lc.x,rc.y-lc.y)||1,fh=Math.hypot(chin.x-top.x,chin.y-top.y)||1;
   st.yaw=(nose.x-(lc.x+rc.x)/2)/fw;st.pitch=(nose.y-(top.y+chin.y)/2)/fh;
   const b=bsMap(fr.faceBlendshapes&&fr.faceBlendshapes[bi]&&fr.faceBlendshapes[bi].categories);const g=k=>b[k]||0;
-  st.gDown=(g('eyeLookDownLeft')+g('eyeLookDownRight'))/2;st.gUp=(g('eyeLookUpLeft')+g('eyeLookUpRight'))/2;
-  st.gSide=Math.max((g('eyeLookOutLeft')+g('eyeLookInRight'))/2,(g('eyeLookInLeft')+g('eyeLookOutRight'))/2);
   st.blink=(g('eyeBlinkLeft')+g('eyeBlinkRight'))/2>0.5;st.smile=(g('mouthSmileLeft')+g('mouthSmileRight'))/2>0.35;
-  const c=calib||{yaw:0,pitch:0.03,gDown:0.25,gSide:0.12,gUp:0.05};
-  const dy=st.yaw-c.yaw,dp=st.pitch-c.pitch;
-  st.down=!st.blink&&(st.gDown-c.gDown>0.28||dp>0.08);st.side=Math.abs(dy)>0.15||st.gSide-c.gSide>0.32;st.up=!st.down&&(st.gUp-c.gUp>0.35||dp<-0.1);
-  st.looking=st.blink?(lastSt?lastSt.looking:true):!(st.down||st.side||st.up);
+  if(lm.length>=478){
+   const E=(a,c,ir,up,lo)=>{const A=P(a),B=P(c),I=P(ir),U=P(up),D=P(lo),ex=B.x-A.x,ey=B.y-A.y,l2=ex*ex+ey*ey||1;return{h:((I.x-A.x)*ex+(I.y-A.y)*ey)/l2,v:(I.y-U.y)/((D.y-U.y)||1),open:Math.hypot(D.x-U.x,D.y-U.y)/Math.sqrt(l2)}};
+   const r1=E(33,133,468,159,145),r2=E(362,263,473,386,374);st.open=(r1.open+r2.open)/2;if(st.open<0.12)st.blink=true;
+   const as=x=>Math.asin(clamp(x,-1,1))*57.3,dH=(r1.h+r2.h)/2-0.5,dV=(r1.v+r2.v)/2-0.5;
+   const gx=as(st.yaw/0.6)+as(dH/0.4),gy=as(st.pitch/0.43)+0.7*as(dV/0.8);
+   if(!st.blink){const k=GZ.s?0.45:1;GZ.s=GZ.s?{x:GZ.s.x+(gx-GZ.s.x)*k,y:GZ.s.y+(gy-GZ.s.y)*k}:{x:gx,y:gy}}
+   st.g=GZ.s?{x:GZ.s.x,y:GZ.s.y}:null;
+  }
+  st.gaze=st.blink?((lastSt&&lastSt.gaze)||'screen'):gazeClass(st.g);
+  st.looking=st.gaze=='camera'||st.gaze=='screen';st.down=st.gaze=='down';st.side=st.gaze=='away';
  }
  if(pr&&pr.landmarks&&pr.landmarks[0]){const L=pr.landmarks[0],ls=L[11],rs=L[12],n=L[0];const p={};
   p.shoulders=(ls.visibility??1)>0.5&&(rs.visibility??1)>0.5&&ls.y<0.99&&rs.y<0.99;
@@ -903,11 +969,22 @@ function analyse(fr,pr){
  if(pose&&lastPose){st.poseKnown=true;Object.assign(st,{shoulders:lastPose.shoulders,level:lastPose.level,slouch:lastPose.slouch,neck:lastPose.neck,sy:lastPose.sy});st.postureOk=!!(lastPose.shoulders&&lastPose.level&&!lastPose.slouch)}
  return st;
 }
+function gazeClass(g){
+ if(!g)return'screen';
+ const gS=calib&&calib.gS?calib.gS:(GZ.base||(GZ.base={x:g.x,y:g.y})),gC=calib&&calib.gC?calib.gC:{x:gS.x,y:gS.y-10};
+ const d=Math.max(6,Math.hypot(gC.x-gS.x,gC.y-gS.y)),up=Math.sign(gC.y-gS.y)||-1;
+ if(Math.hypot(g.x-gC.x,g.y-gC.y)<=Math.max(5,0.45*d))return'camera';
+ const dx=Math.abs(g.x-gS.x),below=(g.y-gS.y)*(-up),above=(g.y-gC.y)*up;
+ if(below>Math.max(10,0.9*d))return'down';
+ if(dx>Math.max(20,1.5*d)||above>Math.max(6,0.6*d))return'away';
+ return'screen';
+}
 function accumulate(st,dt){
  const a=S.cur;if(!a||S.phase!='answer')return;
  if(a.kind){if(a.kind=='id'){if(st.faces>=2&&st.face){a.idSeen++;if(!a.shot)a.shot=snapshot()}else if(!a.shotLate&&performance.now()-a.t0>8000)a.shotLate=snapshot()}return}
  const v=a.vis;v.n++;if(st.faces>1)v.multi++;
- if(st.face){v.face++;if(st.centred)v.centred++;if(st.dist=='ok')v.dist++;if(st.looking)v.look++;if(st.down)v.down++;if(st.smile)v.smile++;
+ if(st.face){v.face++;if(st.centred)v.centred++;if(st.dist=='ok')v.dist++;if(st.looking)v.look++;if(st.smile)v.smile++;
+  if(st.gaze=='camera')v.cam++;else if(st.gaze=='screen')v.scr++;else if(st.gaze=='down')v.down++;else v.away++;
   if(st.side){v.sideRun+=dt;if(v.sideRun>=900&&!v.sideHit){v.sideEv++;v.sideHit=true}}else{v.sideRun=0;v.sideHit=false}
   if(prevC)v.move+=Math.hypot(st.cx-prevC[0],st.cy-prevC[1]);prevC=[st.cx,st.cy];}
  if(st.poseKnown){v.pn++;if(st.postureOk)v.pok++}
@@ -930,7 +1007,7 @@ function chipStates(st){
  s.people=S.cur&&S.cur.kind=='id'&&st.faces==2?['ok','You + passport']:st.faces>1?['bad',st.faces+' faces']:['ok','Only you'];
  s.centre=!st.face?['off','–']:st.centred?['ok','Centred']:st.mx>0.64?['warn','Move left']:st.mx<0.36?['warn','Move right']:st.cy<=0.24?['warn','Too high']:['warn','Raise camera'];
  s.dist=!st.face?['off','–']:st.dist=='ok'?['ok','Good']:st.dist=='far'?['warn','Move closer']:['warn','Move back'];
- s.eyes=!st.face?['off','–']:st.looking?['ok','On screen']:st.down?['warn','Looking down']:st.side?['warn','Looking away']:['warn','Looking up'];
+ s.eyes=!st.face?['off','–']:st.gaze=='camera'?['ok','Camera']:st.gaze=='screen'?['ok','Screen']:st.gaze=='down'?['warn','Looking down']:['warn','Looking away'];
  s.posture=!st.poseKnown?['off',pose?'–':'n/a']:!st.shoulders?['warn','Show shoulders']:!st.level?['warn','Shoulders tilted']:st.slouch?['warn','Sit up']:['ok','Upright'];
  const lv=light.F??light.L;s.light=light.ok==null?['off','–']:light.ok?['ok','Good']:light.backlit?['warn','Backlit']:lv<65?['bad','Too dark']:['warn','Too bright'];
  return s;
@@ -952,11 +1029,17 @@ function renderChecklist(){
 let calibBuf=null;
 const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
 async function calibrate(){
- if(!camOn||visionState!='ready')return;const c=$('#calib');c.hidden=false;hint('Sit naturally and look at the screen…');calibBuf=[];
- for(const n of [3,2,1]){c.textContent=n;await sleep(900)}c.hidden=true;
- const b=calibBuf;calibBuf=null;
- if(b.length>=5){const m=k=>median(b.map(x=>x[k]).filter(v=>v!=null));calib={yaw:m('yaw'),pitch:m('pitch'),gDown:m('gDown'),gSide:m('gSide'),gUp:m('gUp'),neck:m('neck')}}
- hint('');
+ if(!camOn||visionState!='ready')return;
+ const o=$('#gcal'),dot=o.querySelector('.gdot'),msg=o.querySelector('.gmsg');o.hidden=false;GZ.s=null;
+ const grab=async ms=>{calibBuf=[];await sleep(ms);const b=(calibBuf||[]).filter(s=>s.g&&!s.blink);calibBuf=null;return b};
+ dot.style.top='22px';msg.style.top='64px';msg.textContent='Look straight into your camera lens and keep still.';
+ await speak('Look straight into your camera lens.');await sleep(500);const c1=await grab(2200);
+ dot.style.top='50%';msg.style.top='calc(50% + 36px)';msg.textContent='Now look at this dot in the middle of the screen.';
+ await speak('Now look at the dot in the middle of the screen.');await sleep(500);const c2=await grab(2200);
+ o.hidden=true;
+ const m=(b,k)=>median(b.map(x=>x[k]).filter(v=>v!=null)),mg=b=>b.length>=4?{x:median(b.map(s=>s.g.x)),y:median(b.map(s=>s.g.y))}:null;
+ calib={yaw:m(c2,'yaw'),pitch:m(c2,'pitch'),neck:m([...c1,...c2],'neck'),gC:mg(c1),gS:mg(c2)||mg(c1)};GZ.base=null;
+ if(calib.gC&&calib.gS&&Math.hypot(calib.gC.x-calib.gS.x,calib.gC.y-calib.gS.y)<2)calib.gC={x:calib.gS.x,y:calib.gS.y-8};
 }
 
 /* ---------- speech to text ---------- */
@@ -987,7 +1070,7 @@ function stopRecognition(a){
 
 function testSpeech(){
  const out=$('#spTest');if(S.spTest)return;out.textContent='Listening for 6 seconds. Say: “Testing, one, two, three.”';speechErr='';
- const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0}};S.spTest=t;
+ const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0}};S.spTest=t;
  startRecognition(t);
  setTimeout(()=>{stopRecognition(t);setTimeout(()=>{const heard=(t.finals.join(' ')+' '+t.partial).trim();S.spTest=null;
   if(heard){speechOk=true;speechErr='';out.textContent=`Speech-to-text works (${t.rk=='dict'?'Claude dictation':'browser speech service'}). Heard: “${heard}”`}
@@ -995,6 +1078,11 @@ function testSpeech(){
   renderChecklist()},1000)},6000);
 }
 $('#btnSpTest').onclick=testSpeech;
+function renderRT(){const el=$('#rt'),a=S.cur;if(!a||S.phase!='answer'||!+settings.rt||a.kind){el.hidden=true;return}el.hidden=false;
+ const v=a.vis,f=Math.max(v.face,1),u=a.au,W=words(a.finals.join(' ')+' '+(a.partial||'')).length,sp=(u.first!=null&&u.last!=null?(u.last-u.first)/1000:0)+(a.speakMs||0)/1000,wpm=sp>5?Math.round(W/(sp/60)):null;
+ el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/uh <b>${u.fill||0}</b></span><span>Pauses <b>${u.pauses||0}</b></span>`}
+setInterval(renderRT,500);
+window.__pcic={AU,get cur(){return S.cur},get calib(){return calib},gazeClass:g=>gazeClass(g)};
 /* ---------- recording ---------- */
 function startRecording(a){if(!stream||!window.MediaRecorder)return;try{
  const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
@@ -1005,6 +1093,7 @@ function startRecording(a){if(!stream||!window.MediaRecorder)return;try{
 function stopRecording(a){try{if(a.mr&&a.mr.state!='inactive')a.mr.stop()}catch(e){}}
 
 /* ---------- interview flow ---------- */
+function pickQuick(n,topic){let pool=topic=='docs'?docQuestions(true):QUESTIONS.filter(q=>!topic||q.cat==topic);if(!pool.length)pool=[...QUESTIONS];pool=shuffle([...pool]);const out=[];for(const x of pool){if(out.length>=n)break;if(!out.some(p=>similarQ(p.text,x.text)))out.push(x)}return out}
 const MIX={course:3,university:3,uk:3,career:3,finance:3,living:2.5,visa:2,general:2,background:1.5},MIX_ORDER=['finance','course','university','uk','career','living','visa','general','background'];
 function pickQuestions(cnt){
  const C=cnt??settings.count;
@@ -1018,7 +1107,7 @@ function pickQuestions(cnt){
  const tot=()=>cats.reduce((t,c)=>t+q[c],0);let g=0;
  while(tot()<m&&g++<2000){const c=cats[(g-1)%cats.length];if(q[c]<by[c].length)q[c]++}
  while(tot()>m&&g++<4000){const c=[...cats].sort((a,b)=>w(a)-w(b)||cats.indexOf(b)-cats.indexOf(a)).find(c=>q[c]>0);q[c]--}
- const pick=cats.flatMap(c=>by[c].slice(0,q[c]));pick.push(...dq.slice(0,nd));
+ const pick=[];for(const c of cats){let k=0;for(const x of by[c]){if(k>=q[c])break;if(pick.some(p=>similarQ(p.text,x.text)))continue;pick.push(x);k++}}pick.push(...dq.slice(0,nd));
  return pick.sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
 }
 const secs=x=>x<120?x+' seconds':Math.round(x/6)/10+' minutes';
@@ -1031,8 +1120,8 @@ function checkSteps(){const nm=String(profile.name||'').trim(),uni=profile.uni||
  if(camOn)out.push({kind:'id',cat:'check',label:'Identity check',text:'Identity check. Hold the photo page of your passport next to your face, facing the camera, and read this declaration aloud.',read:`I confirm that I am ${nm||'the person named in this passport'}, that I am answering these questions myself without any help or notes, and that everything I say is true.`,prep:15,ans:40});
  return out.map((q,i)=>Object.assign({id:'c'+(i+1),kw:[],src:''},q));}
 function newAnswer(q){return{qid:q.id,q:q.text,cat:q.cat,kw:q.kw,src:q.src||'',kind:q.kind||'',read:q.read||'',idSeen:0,shot:null,shotLate:null,limit:ansFor(q),finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',
- au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0},
- vis:{n:0,face:0,multi:0,centred:0,dist:0,look:0,down:0,smile:0,sideRun:0,sideHit:false,sideEv:0,move:0,pn:0,pok:0,ln:0,lok:0},video:null,t0:0,t1:0}}
+ au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0},
+ vis:{n:0,face:0,multi:0,centred:0,dist:0,look:0,cam:0,scr:0,away:0,down:0,smile:0,sideRun:0,sideHit:false,sideEv:0,move:0,pn:0,pok:0,ln:0,lok:0},video:null,t0:0,t1:0}}
 function qnote(t){$('#qnote').textContent=t||''}
 function show(p){for(const id of ['pSetup','pQ','pDone'])$('#'+id).hidden=id!==p}
 function drawTimer(left,total,label,color){$('#tLab').textContent=label;$('#tTime').textContent=fmt(left);const r=$('#ring');r.style.stroke=color;r.setAttribute('stroke-dashoffset',String(226.2*(1-clamp(left/total))));}
@@ -1044,21 +1133,22 @@ function runTimer(secs,label,color,onDone){clearInterval(S.tick);const dur=Math.
 function snapshot(){try{const c=document.createElement('canvas'),w=video.videoWidth||640,h=video.videoHeight||480,k=Math.min(1,640/w);c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(video,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}catch(e){return null}}
 function renderDots(){$('#dots').innerHTML=S.qs.map((q,i)=>`<i class="${i<S.i?'d':i==S.i?'c':''}"></i>`).join('')}
 
-async function begin(){
+async function begin(opts){opts=opts&&opts.n?opts:{};
  if(!QUESTIONS.length){location.hash='#module';return}
- $('#btnBegin').disabled=true;$('#btnCam').disabled=true;S.idShot=null;
+ $('#btnBegin').disabled=true;$('#btnCam').disabled=true;S.idShot=null;S.facts={};
  if(camOn)await calibrate();
- const qs=pickQuestions(),nq=qs.length;S.qs=[...(+settings.idcheck?checkSteps():[]),...qs];
+ const qs=opts.n?pickQuick(opts.n,opts.topic):pickQuestions(),nq=qs.length;S.qs=[...(!opts.n&&+settings.idcheck?checkSteps():[]),...qs];
  S.i=0;S.answers=[];S.videos=[];S.start=performance.now();const em=estMin(nq,qs);S.est=Math.round((em[0]+em[1])/2);show('pQ');
  S.phase='intro';const tk=++S.token;
  $('#qn').textContent='–';$('#qt').textContent=S.qs.length;$('#qcat').textContent='Welcome';$('#qtext').textContent='Welcome to your practice interview.';$('#qread').hidden=true;renderDots();
  $('#btnAnswer').hidden=true;$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;drawTimer(0,1,'Listen','var(--brand)');
  const ck=S.qs.length-nq;
- await speak(`Welcome to your practice pre-CAS interview. There are ${S.qs.length} steps: ${ck?(ck==2?'an audio check and an identity check, then ':'an audio check, then '):''}${nq} questions. Each question is shown on screen for ${secs(settings.prep)} before recording starts. ${settings.ans>0?'You then have up to '+secs(settings.ans)+' to answer.':'Answer times depend on the question, from 30 seconds to about 2 minutes, and the timer is on screen.'} You get one take for each answer. Look at the screen and speak naturally.`);
+ await speak(opts.n?`Quick practice: ${nq} question${nq>1?'s':''}. Each one is shown for ${secs(settings.prep)} before recording starts. Look at the camera and speak naturally.`:`Welcome to your practice pre-CAS interview. There are ${S.qs.length} steps: ${ck?(ck==2?'an audio check and an identity check, then ':'an audio check, then '):''}${nq} questions. Each question is shown on screen for ${secs(settings.prep)} before recording starts. ${settings.ans>0?'You then have up to '+secs(settings.ans)+' to answer.':'Answer times depend on the question, from 30 seconds to about 2 minutes, and the timer is on screen.'} You get one take for each answer. Look at the screen and speak naturally.`);
  if(tk!==S.token)return;askQuestion();
 }
 async function askQuestion(){
- const q=S.qs[S.i];S.phase='prep';const tk=++S.token;show('pQ');
+ let q=S.qs[S.i];if(!q.kind){const aq=adaptQ(q,S.qs.slice(0,S.i),S.facts);if(!aq){S.qs.splice(S.i,1);if(S.i>=S.qs.length)return finish();q=S.qs[S.i]}else q=S.qs[S.i]=aq}
+ S.phase='prep';const tk=++S.token;show('pQ');
  $('#qn').textContent=S.i+1;$('#qt').textContent=S.qs.length;$('#qcat').textContent=q.label||CATS[q.cat].short+(q.src?' · about your '+q.src:'');$('#qtext').textContent=q.text;$('#qread').hidden=!q.read;$('#qread').textContent=q.read?'“'+q.read+'”':'';renderDots();
  $('#btnAnswer').hidden=false;$('#btnAnswer').textContent='Start answering now';$('#btnAnswer').classList.remove('rec');$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;
  $('#live').textContent='';$('#typed').value='';showTyped(false);qnote('');$('#recBadge').hidden=true;
@@ -1079,7 +1169,7 @@ function startAnswer(){
 }
 function endAnswer(reason){
  if(S.phase!='answer')return;const a=S.cur;S.phase='between';clearInterval(S.tick);S.token++;
- a.t1=performance.now();a.timedOut=reason=='time';stopRecognition(a);stopRecording(a);
+ a.t1=performance.now();a.timedOut=reason=='time';stopRecognition(a);stopRecording(a);updateFacts(S.facts||(S.facts={}),a.finals.join(' '));
  S.answers[S.i]=a;S.cur=null;$('#recBadge').hidden=true;$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;
  drawTimer(0,1,reason=='time'?'Time is up. Answer saved':'Answer saved','var(--brand)');
  setTimeout(()=>{if(S.phase!='between')return;S.i++;if(S.i<S.qs.length)askQuestion();else finish()},1400);
@@ -1100,7 +1190,15 @@ async function endEarly(){if(S.phase=='answer')endAnswer('stop');S.phase='scorin
  if(S.answers.filter(Boolean).length)finish();else{S.phase='setup';show('pSetup');$('#btnBegin').disabled=false;$('#btnCam').disabled=camOn}}
 
 $('#btnCam').onclick=async()=>{$('#btnCam').disabled=true;const ok=await startCamera();if(!ok)$('#btnCam').disabled=false;else{$('#btnCam').textContent='Camera on';$('#btnBegin').textContent='Calibrate & begin interview';$('#btnBegin').disabled=visionState=='loading';renderChecklist()}};
-$('#btnBegin').onclick=begin;
+$('#btnBegin').onclick=()=>begin();
+async function quick(n){
+ if(S.phase!='setup')return;document.querySelectorAll('[data-quick]').forEach(b=>b.disabled=true);
+ try{if(!camOn&&!(window.claude&&typeof window.claude.use=='function'))await startCamera();
+  for(let i=0;i<60&&camOn&&visionState=='loading';i++)await sleep(300);
+  await begin({n,topic:$('#qTopic').value})}finally{document.querySelectorAll('[data-quick]').forEach(b=>b.disabled=false)}}
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>quick(+b.dataset.quick));
+function renderTopics(){const o='<option value="">Any topic</option>'+CAT_ORDER.map(c=>`<option value="${c}">${esc(CATS[c].label)}</option>`).join('')+(DOCF?'<option value="docs">About my SOP and CV</option>':'');
+ document.querySelectorAll('.topicSel').forEach(sel=>{const v=sel.id=='lTopic'?settings.liveTopic:sel.value;sel.innerHTML=o;sel.value=[...sel.options].some(x=>x.value==v)?v:''})}
 $('#btnAnswer').onclick=startAnswer;
 $('#btnFinish').onclick=()=>endAnswer('stop');
 $('#btnRedo').onclick=redo;
@@ -1163,7 +1261,7 @@ const docBlock=d=>(d.sop?'Statement of purpose, as submitted:\n"""\n'+d.sop+'\n"
 const docSnap=()=>DOCF?{sop:docs.sop.slice(0,8000),cv:docs.cv.slice(0,6000)}:null;
 function saveDocs(){store.set('docs',docs)}
 function renderDocFacts(){
- docFacts();const el=$('#docFacts');
+ docFacts();renderTopics();const el=$('#docFacts');
  if(!DOCF){el.innerHTML='<h4>What the app will check</h4><p class="muted small" style="margin:6px 0 0">Add an SOP or CV above to turn on cross-checking.</p>';return}
  const ch=(lab,arr)=>arr.length?`<div class="fc" style="margin-top:10px"><b>${lab}</b>${arr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
  el.innerHTML='<h4>What the app will check in each answer</h4>'+ch('Years',DOCF.years)+ch('Grades',DOCF.gpa.map(g=>'GPA '+g))+ch('Experience',DOCF.exp.map(e=>e+(e==1?' year':' years')))+ch('Amounts',DOCF.money.map(m=>'£'+m.toLocaleString('en-GB')))+ch('Names and organisations',[...DOCF.acr,...DOCF.names].slice(0,30))+'<p class="small muted" style="margin:10px 0 0">It also measures word-for-word overlap with the documents, to spot recited answers.</p>';
@@ -1190,8 +1288,8 @@ async function aiQuestions(){
  finally{$('#aiQBtn').disabled=false}
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function docQuestions(){
- if(!+settings.docq)return[];const out=[];
+function docQuestions(force){
+ if(!force&&!+settings.docq)return[];const out=[];
  if(docs.cv.trim())out.push({text:'Talk me through your education and work history, with dates.',cat:'background',src:'CV'},{text:'Tell me about your most recent job: the organisation, your role and what you did there.',cat:'background',src:'CV'});
  if(docs.sop.trim())out.push({text:'Without looking at it, tell me the main points of your statement of purpose.',cat:'course',src:'SOP'},{text:'Your statement of purpose describes your plans after the course. Explain them in more detail.',cat:'career',src:'SOP'});
  (docs.aiqs||[]).forEach(q=>out.push({text:q.question,cat:normCat(q.topic)||detectCat(q.question),src:'SOP/CV'}));
@@ -1199,7 +1297,7 @@ function docQuestions(){
 }
 
 /* ---------- live interview ---------- */
-const L={on:false,fin:false,log:[],asked:new Set(),rec:null,answers:[],start:0,turn:null};
+const L={on:false,fin:false,facts:{},log:[],asked:new Set(),rec:null,answers:[],start:0,turn:null};
 const ACKS=['Okay.','Thank you.','Right.','I see.','All right.'];
 const REPEAT=/\b(repeat|pardon|say (that|it) again|come again|didn'?t (hear|understand|catch))\b/;
 function lStatus(s,t){const el=$('#lStatus');el.dataset.s=s;el.querySelector('span').textContent=t;$('#officer').classList.toggle('talk',s=='talk')}
@@ -1233,9 +1331,9 @@ function listenTurn(a,maxSec){return new Promise(resolve=>{
 function ruleFollowUp(text,q){
  const n=norm(text),ws=words(text),W=ws.length,hasR=re=>re.test(n),ql=q.text.toLowerCase();
  if(DOCF){const c=crossCheck(text,n,ws).conflicts[0];if(c){const m=c.match(/You said (?:a GPA of )?(.+?), but your documents say (.+?)\./);return m?`Your documents say ${m[2]}, but you said ${m[1]}. Which is correct?`:'That is different from what your documents say. Can you explain?'}}
- if(hasR(/\b(agent|agency|consultancy|consultant)\b/))return'You mentioned an agent. Who decided on this course and university, you or the agent?';
- if(RISKS[1][0].test(n))return'How many hours can you work during term time? And how will you pay your fees and living costs without that work?';
- if(RISKS[2][0].test(n))return'What will you do when your visa ends?';
+ if(riskHit(/\b(agent|agency|consultancy|consultant)\b/,n))return'You mentioned an agent. Who decided on this course and university, you or the agent?';
+ if(riskHit(RISKS[1][0],n)&&!L.facts.noWork)return'How many hours can you work during term time? And how will you pay your fees and living costs without that work?';
+ if(riskHit(RISKS[2][0],n))return'What will you do when your visa ends?';
  if(W<12)return'Could you tell me a bit more about that?';
  const known=DOCF?DOCF.names.join(' ').toLowerCase():'';
  const other=(text.match(/\b(?:University of [A-Z][a-z]+(?: [A-Z][a-z]+)?|[A-Z][a-z]+(?: [A-Z][a-z]+)? University)\b/g)||[]).filter(x=>!/york st john/i.test(x)&&!known.includes(x.toLowerCase()));
@@ -1248,13 +1346,13 @@ function ruleFollowUp(text,q){
  if(q.cat=='career'){if(!hasR(/\b(return|go back|come back|back home|nepal|home country)\b/))return'Where will you work after your course: in the UK or back home?';
   if(!hasR(/\b(officer|manager|analyst|consultant|coordinator|engineer|teacher|lecturer|researcher|accountant|developer|director|specialist|executive|assistant|scientist|planner|ranger)\b/))return'What job title exactly are you aiming for, and with what kind of employer?'}
  if(q.cat=='living'&&/accommodat|live|stay|rent/.test(ql)&&!/\d/.test(text))return'How much will that cost per week or per month, and have you booked it?';
- if(q.cat=='visa'&&/work/.test(ql)&&!hasR(/\b(20|twenty)\b/))return'How many hours exactly can you work during term time?';
+ if(q.cat=='visa'&&/work/.test(ql)&&!hasR(/\b(20|twenty)\b/))return L.facts.noWork?"Even if you don't plan to work, do you know how many hours students may work during term time?":'How many hours exactly can you work during term time?';
  if(GENERIC.some(g=>has(n,g)))return q.cat=='uk'?'That could apply to many countries. What is it about the UK specifically, for your course?':'Can you give me a specific example?';
  return null;
 }
 async function aiFollowUp(q,left){
  const P=profile,convo=L.log.slice(-8).map(m=>(m.who=='officer'?'Interviewer: ':'Candidate: ')+m.text).join('\n');
- const pr=`You are a UK university compliance officer running a live pre-CAS credibility interview by video for ${P.uni||'a UK university'}${P.course?' (course: '+P.course+')':''}.\n${DOCF?'Excerpts of the documents the candidate submitted:\n'+docBlock({sop:docs.sop.slice(0,2500),cv:docs.cv.slice(0,1500)})+'\n':''}Current topic: ${CATS[q.cat].label}. Main question: "${q.text}"\nRecent conversation (from speech recognition, so ignore recognition errors):\n${convo}\n\nDecide whether to ask ONE short follow-up question, under 25 words, that probes something vague, generic, inconsistent with the documents, risky (an agent choosing, working to fund study, wanting to stay, unclear funding) or missing a key fact. If the answer is already specific and credible, move on. You may ask ${left} more follow-up${left>1?'s':''} on this topic. Reply with JSON only: {"followup":"the question"} or {"followup":null}`;
+ const pr=`You are a UK university compliance officer running a live pre-CAS credibility interview by video for ${P.uni||'a UK university'}${P.course?' (course: '+P.course+')':''}.\n${DOCF?'Excerpts of the documents the candidate submitted:\n'+docBlock({sop:docs.sop.slice(0,2500),cv:docs.cv.slice(0,1500)})+'\n':''}Current topic: ${CATS[q.cat].label}. Main question: "${q.text}"\nRecent conversation (from speech recognition, so ignore recognition errors):\n${convo}\n\n${L.facts.noWork?"The candidate has said they do not plan to work while studying: do not ask how they will balance work and study, though you may check they know the work rules.\n":''}Never ask something the candidate has already answered.\nDecide whether to ask ONE short follow-up question, under 25 words, that probes something vague, generic, inconsistent with the documents, risky (an agent choosing, working to fund study, wanting to stay, unclear funding) or missing a key fact. If the answer is already specific and credible, move on. You may ask ${left} more follow-up${left>1?'s':''} on this topic. Reply with JSON only: {"followup":"the question"} or {"followup":null}`;
  const call=typeof CAP.sample.json=='function'?CAP.sample.json(pr,{modelTier:'quick'}):CAP.sample(pr,{modelTier:'quick'}).then(r=>{const t=String(r&&r.text||'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))});
  const v=await Promise.race([call,sleep(9000).then(()=>{throw new Error('timeout')})]);
  const f=v&&typeof v.followup=='string'?v.followup.trim():'';return f&&f.length<240?f:null;
@@ -1273,19 +1371,19 @@ async function liveStart(){
  $('#lStart').disabled=true;$('#lNote').textContent='';
  if(!camOn&&!(window.claude&&typeof window.claude.use=='function'))await startCamera();
  if(camOn&&visionState=='ready'&&!calib)await calibrate();
- L.on=true;L.log=[];L.asked=new Set();L.answers=[];L.start=performance.now();S.idShot=null;renderLog();
+ L.on=true;L.facts={};L.log=[];L.asked=new Set();L.answers=[];L.start=performance.now();S.idShot=null;renderLog();
  $('#lStart').hidden=true;$('#lEnd').hidden=false;['#lN','#lFu','#lAi'].forEach(x=>$(x).disabled=true);
  L.rec={};startRecording(L.rec);
- const qs=pickQuestions(+settings.liveN||10).map(q=>Object.assign({},q));
+ const ln=+settings.liveN||10,qs=(ln<=3||settings.liveTopic?pickQuick(ln,settings.liveTopic):pickQuestions(ln)).map(q=>Object.assign({},q));
  await officerSay(`Hello, and thank you for joining. I'm the interviewer for your pre-CAS interview with ${profile.uni||'the university'}. This is a live interview, so answer naturally, as you would in a video call. Can you hear me clearly? Please tell me your full name.`);
  if(L.on){const intro=newAnswer({id:'intro',text:'Please tell me your full name.',cat:'check',kw:[]});intro.speakMs=0;await listenTurn(intro,30)}
  await officerSay("Thank you. Let's begin.");
  for(let i=0;i<qs.length&&L.on;i++){
-  const q=qs[i],a=newAnswer(q);a.limit=90;a.speakMs=0;a.lat=null;a.probes=[];a.tStart=performance.now();L.answers.push(a);
+  const q=adaptQ(qs[i],L.answers.map(x=>({id:x.qid,text:x.q})),L.facts);if(!q)continue;const a=newAnswer(q);a.limit=90;a.speakMs=0;a.lat=null;a.probes=[];a.tStart=performance.now();L.answers.push(a);
   let last=q.text,rep=0,nudged=false,askedRepeat=false,fu=0;
   await officerSay((i?ACKS[Math.floor(Math.random()*ACKS.length)]+' ':'')+q.text);
   while(L.on){
-   const r=await listenTurn(a,fu?60:120);if(!L.on)break;const rn=norm(r.text),rw=words(r.text).length;
+   const r=await listenTurn(a,fu?60:120);if(!L.on)break;updateFacts(L.facts,r.text);const rn=norm(r.text),rw=words(r.text).length;
    if(r.why=='silent'){if(!nudged){nudged=true;askedRepeat=true;await officerSay('Take your time. Would you like me to repeat the question?');continue}await officerSay("Let's move on.");break}
    if(rep<1&&((rw<10&&REPEAT.test(rn))||(askedRepeat&&rw<6&&/\b(yes|yeah|please|sure|ok|okay)\b/.test(rn)))){rep++;askedRepeat=false;await officerSay('Of course. '+last);continue}
    askedRepeat=false;
@@ -1343,7 +1441,7 @@ function evalAnswer(a){
  const gen=GENERIC.filter(g=>has(n,g));if(gen.length){content-=Math.min(2.5,gen.length*0.8)*(1-spec*0.6);r.flags.push('Generic phrases: “'+gen.slice(0,3).join('”, “')+'”. Replace them with facts.')}
  const uns=UNSURE.filter(u=>n.includes(u));if(uns.length){content-=3;r.flags.push('You said “'+uns[0]+'”. Uncertainty on a core topic is a red flag; prepare this one.')}
  if(DOCF){const d=crossCheck(text,n,ws);r.doc=d;r.risks.push(...d.conflicts);if(d.recited>=0.3)r.flags.push(`About ${pct(d.recited)} of this answer repeats your SOP or CV word for word. Assessors notice recited answers: say it in your own words.`);if(d.recited>=0.45)content-=1}
- for(const [re,msg] of RISKS)if(re.test(n))r.risks.push(msg);
+ for(const [re,msg] of RISKS)if(riskHit(re,n))r.risks.push(msg);
  content-=2.5*r.risks.length;r.content=clamp(content,0,10);r.cov=cov;r.spec=spec;r.reas=reas;r.len=len;
  if(a.cat!='general'){if(cov<0.5)r.tips.push(C.tip);if(spec<0.4)r.tips.push('Add specific facts: names, figures in pounds, dates or durations.');if(reas<0.34)r.tips.push('Give a reason (“because…”, “this will help me…”) and one example.');if(len<0.75)r.tips.push(`Develop the answer more: use most of the ${a.limit||settings.ans} seconds, with a reason and a specific fact.`)}
  if((a.kw||[]).length&&ownHits.length<Math.ceil(a.kw.length/2))r.tips.push('Key points from the module you missed: '+a.kw.filter(k=>!has(n,k)).slice(0,5).join(', ')+'.');
@@ -1351,11 +1449,14 @@ function evalAnswer(a){
  const u=a.au;const aSpan=u.first!=null&&u.last!=null&&u.last>u.first?(u.last-u.first)/1000+0.6:0;const tSpan=a.firstText&&a.lastText&&a.lastText>a.firstText?(a.lastText-a.firstText)/1000+1:0;
  let span=a.speakMs?a.speakMs/1000:Math.max(aSpan,tSpan);if(!span||W/(span/60)>230)span=durS;
  let wpm=span>3&&a.rk!='typed'?W/(span/60):null;if(wpm>250)wpm=null;r.wpm=wpm&&Math.round(wpm);r.longP=u.n?u.longP:null;r.latency=a.lat!=null?Math.round(a.lat*10)/10:u.first!=null?Math.round(u.first/100)/10:null;
- const fill=(n.match(FILLERS)||[]).length;r.fillers=fill;
+ const vocalTx=(n.match(/\b(um+|uh+|erm+|er|hmm+|ah+|eh)\b/g)||[]).length,lexF=(n.match(/\b(you know|i mean|basically|actually|kind of|sort of)\b/g)||[]).length;
+ const vocal=(u.fill||0)+vocalTx,mins=Math.max(span,1)/60;r.hes=vocal;r.lexF=lexF;r.fillers=vocal+lexF;r.pauses=u.n?(u.pauses||0):null;
  const rate=wpm==null?0.6:wpm>=105&&wpm<=170?1:wpm>=90&&wpm<=190?0.75:wpm>=70?0.5:0.3;
- const ppm=u.n&&span>0?u.longP/(span/60):null;const pause=ppm==null?0.7:ppm<0.5?1:ppm<1.5?0.8:ppm<3?0.6:0.4;
- const fr100=fill/W*100;const filler=fr100<2?1:fr100<5?0.75:fr100<8?0.5:0.3;
- r.fluency=clamp(0.45*rate+0.35*pause+0.2*filler-(r.latency>6?0.1:0));
+ const ppm=u.n?(u.pauses||0)/mins:null,pause=ppm==null?0.7:ppm<2?1:ppm<4?0.8:ppm<6?0.6:0.4;
+ const hpm=u.n?vocal/mins:null;r.hpm=hpm;const hes=hpm==null?(vocalTx?0.7:0.85):hpm<1.5?1:hpm<3?0.75:hpm<5?0.5:0.3;
+ const runS=u.segs?u.voiced/1000/u.segs:null,run=runS==null?0.7:runS>=4?1:runS>=2.5?0.8:runS>=1.5?0.6:0.4;
+ const lexR=lexF/W*100,lexS=lexR<2?1:lexR<5?0.75:0.5;
+ r.fluency=clamp(0.3*rate+0.2*pause+0.25*hes+0.15*run+0.1*lexS-(r.latency>6?0.1:0));
  const tt=mattr(ws);const lng=ws.filter(w=>w.length>=7).length/W;const acad=ws.filter(w=>ACAD.has(w)).length;
  r.lexical=clamp((0.5*clamp((tt-0.5)/0.28)+0.3*clamp((lng-0.07)/0.15)+0.2*clamp(acad/6))*(0.6+0.4*clamp(W/80)));
  const dens=(n.match(COMPLEX)||[]).length/W*100;const tenses=[/\b(was|were|did|had)\b|\b\w{3,}ed\b/,/\b(will|going to|plan to|intend to|would like to|hope to)\b/,/\b(have|has) (been|\w+ed|done|made|taken|gained)\b/].filter(x=>x.test(n)).length;
@@ -1365,19 +1466,20 @@ function evalAnswer(a){
  r.quiet=u.lvlN>5&&u.lvl/u.lvlN<-42;
  if(wpm&&wpm<90)r.tips.push(`Your pace was about ${Math.round(wpm)} words a minute. Aim for 110 to 160: practise the content until it flows.`);
  if(wpm&&wpm>190)r.tips.push(`You spoke very fast (about ${Math.round(wpm)} words a minute). Slow down so every word is clear.`);
- if(ppm!=null&&ppm>=1.5)r.tips.push(`${u.longP} long pauses. Use the preparation time to plan three points, then speak through them.`);
- if(fr100>=5)r.tips.push(`${fill} filler words (um, actually, basically…). Pause silently instead.`);
+ if(ppm!=null&&ppm>=4)r.tips.push(`${u.pauses} pauses of a second or more. Use the reading time to plan two or three points, then speak through them.`);
+ if(hpm!=null&&hpm>=3)r.tips.push(`${vocal} hesitation sounds (um, uh, hmm), about ${Math.round(hpm)} a minute. Pause silently instead of filling the gap.`);
+ if(lexR>=4)r.tips.push(`${lexF} filler words (actually, basically, you know). Cut them; they make answers sound unsure.`);
  if(r.latency>6)r.tips.push(`You took ${r.latency}s to start. Begin with a direct one-line answer, then expand.`);
  if(r.quiet)r.tips.push('You sounded quiet. Sit closer to the microphone or speak up.');
  // camera
  const v=a.vis;if(v.n>=10&&v.face+v.multi>0){const f=Math.max(v.face,1);
-  r.cam={visible:v.face/v.n,eye:v.look/f,framing:Math.min(v.centred,v.dist)/f,posture:v.pn>=5?v.pok/v.pn:null,down:v.down/f,sidePerMin:durS>5?v.sideEv/(durS/60):0,multi:v.multi/v.n,light:v.ln?v.lok/v.ln:null,smile:v.smile/f,move:v.move/f};
-  const c=r.cam;r.presence=clamp(0.4*c.eye+0.25*c.framing+0.2*(c.posture??c.framing)+0.15*c.visible);
-  if(c.down>0.35)r.flags.push(`You looked down ${pct(c.down)} of the time. Assessors may think you are reading notes.`);
-  if(c.sidePerMin>3)r.flags.push(`You glanced away ${v.sideEv} times. Frequent side glances can look like help from off camera.`);
+  r.cam={visible:v.face/v.n,camEye:v.cam/f,screen:v.scr/f,away:v.away/f,down:v.down/f,framing:Math.min(v.centred,v.dist)/f,posture:v.pn>=5?v.pok/v.pn:null,sidePerMin:durS>5?v.sideEv/(durS/60):0,multi:v.multi/v.n,light:v.ln?v.lok/v.ln:null,smile:v.smile/f,move:v.move/f};
+  const c=r.cam;c.eye=clamp(c.camEye+0.5*c.screen);r.presence=clamp(0.4*c.eye+0.25*c.framing+0.2*(c.posture??c.framing)+0.15*c.visible);
+  if(c.down>0.3)r.flags.push(`You looked down ${pct(c.down)} of the time. Assessors may think you are reading notes.`);
+  if(c.sidePerMin>3)r.flags.push(`You looked away ${v.sideEv} times. Frequent side glances can look like help from off camera.`);
   if(c.multi>0.03)r.risks.push('Another face appeared in the frame. In a real interview this can mean automatic rejection.');
   if(c.visible<0.85)r.flags.push(`Your face was out of frame ${pct(1-c.visible)} of the time.`);
-  if(c.eye<0.6&&c.down<=0.35)r.tips.push('Keep your eyes on the screen near the camera while you speak.');
+  if(c.camEye<0.5&&c.down<=0.3)r.tips.push(`You looked into the camera ${pct(c.camEye)} of the time. While you answer, look at the lens, not at your own video or the question.`);
   if(c.posture!=null&&c.posture<0.6)r.tips.push('Sit upright with both shoulders level and in view.');
   if(c.framing<0.6)r.tips.push('Stay centred with your head and shoulders inside the frame.');}
  return r;
@@ -1406,7 +1508,7 @@ function buildReport(ans){
  const eng={fluency:m('fluency'),lexical:m('lexical'),structure:m('structure'),clarity:m('clarity')};
  const engScore=ansd.length?100*(0.35*(eng.fluency||0)+0.25*(eng.lexical||0)+0.2*(eng.structure||0)+0.2*(eng.clarity||0))*(ansd.length/Math.max(per.length,1)):0;
  const camP=per.filter(p=>p.cam);const cm=k=>{const v=camP.map(p=>p.cam[k]).filter(x=>x!=null);return v.length?avg(v):null};
- const cam=camP.length?{eye:cm('eye'),framing:cm('framing'),posture:cm('posture'),visible:cm('visible'),down:cm('down'),multi:cm('multi'),light:cm('light'),smile:cm('smile')}:null;
+ const cam=camP.length?{eye:cm('eye'),camEye:cm('camEye'),screen:cm('screen'),away:cm('away'),framing:cm('framing'),posture:cm('posture'),visible:cm('visible'),down:cm('down'),multi:cm('multi'),light:cm('light'),smile:cm('smile')}:null;
  const pres=camP.length?100*avg(camP.map(p=>p.presence)):null;
  const overall=Math.round(pres==null?(cred*0.5+engScore*0.3)/0.8:cred*0.5+engScore*0.3+pres*0.2);
  const risks=[];per.forEach(p=>p.risks.forEach(x=>risks.push({n:p.n,t:x})));
@@ -1426,7 +1528,8 @@ function buildReport(ans){
  const dp=per.filter(p=>p.doc);const docSum=DOCF?{match:[...new Set(dp.flatMap(p=>p.doc.match))],conflicts:dp.reduce((t,p)=>t+p.doc.conflicts.length,0),checks:dp.flatMap(p=>p.doc.checks.map(t=>({n:p.n,t}))),recited:dp.filter(p=>p.doc.recited>=0.3).map(p=>({n:p.n,v:p.doc.recited}))}:null;
  checks.filter(c=>!c.ok).forEach(c=>pri.unshift(c.msg));
  const latV=per.map(p=>p.latency).filter(x=>x!=null);
- return{lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
+ const hpmV=ansd.map(p=>p.hpm).filter(x=>x!=null);
+ return{hes:ansd.reduce((t,p)=>t+(p.hes||0),0),hpm:hpmV.length?avg(hpmV):null,lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
 }
 
 /* ---------- report ---------- */
@@ -1440,8 +1543,8 @@ function renderReport(rep){
  <div class="big">${rep.overall}<small>out of 100</small></div>
  <div class="subs"><div><span>Credibility (50%)</span><b>${rep.cred}/100</b></div><div><span>Spoken English (30%)</span><b>${rep.engScore}/100</b></div><div><span>Camera &amp; conduct (20%)</span><b>${rep.pres==null?'not measured':rep.pres+'/100'}</b></div><div><span>Estimated speaking level</span><b>${rep.band==null?'–':'IELTS ≈ '+rep.band.toFixed(1)}</b></div></div></div>`;
  h+=`<div class="cols"><div class="card"><h3>Credibility topics</h3>${rep.cats.length?rep.cats.map(c=>row(c.label,c.score/10,c.score.toFixed(1))).join(''):'<p class="muted">No topic questions answered.</p>'}<p class="small muted">Out of 10. Below 4.5 on a main topic makes a resit likely.</p></div>
- <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
- <div class="card"><h3>Camera &amp; conduct</h3>${rep.cam?row('Eye contact',rep.cam.eye)+row('Framing',rep.cam.framing)+(rep.cam.posture!=null?row('Posture',rep.cam.posture):'')+row('In frame',rep.cam.visible)+row('Eyes up, not reading',1-rep.cam.down)+`<p class="small muted">Looking down ${pct(rep.cam.down)} of the time. Above 35% can look like reading notes.</p>`:'<p class="muted">The camera wasn’t used. Open the app file in Chrome or Edge to include eye contact, framing and posture.</p>'}</div></div>`;
+ <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.hes!=null&&rep.eng.fluency!=null?`<p class="small" style="margin:10px 0 0">Hesitation sounds (um, uh, hmm): <b>${rep.hes}</b>${rep.hpm!=null?`, about ${rep.hpm.toFixed(1)} a minute`:''}. Measured from the audio, because speech-to-text leaves these sounds out.</p>`:''}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
+ <div class="card"><h3>Camera &amp; conduct</h3>${rep.cam?(rep.cam.camEye!=null?row('Looking into the camera',rep.cam.camEye):'')+row('Eye contact overall',rep.cam.eye)+row('Eyes up, not reading',1-rep.cam.down)+row('Framing',rep.cam.framing)+(rep.cam.posture!=null?row('Posture',rep.cam.posture):'')+row('In frame',rep.cam.visible)+(rep.cam.camEye!=null?`<p class="small muted">Eyes on the camera ${pct(rep.cam.camEye)}, on the screen ${pct(rep.cam.screen)}, down ${pct(rep.cam.down)}, away ${pct(rep.cam.away)}. More than 30% looking down can look like reading notes.</p>`:''):'<p class="muted">The camera wasn’t used. Open the app file in Chrome or Edge to include eye contact, framing and posture.</p>'}</div></div>`;
  if(rep.checks&&rep.checks.length){const img=rep.live&&S.idShot?`<img src="${S.idShot}" alt="Passport check snapshot" style="width:100%;max-width:340px;border-radius:10px;display:block;margin-top:12px">`:'';
   h+=`<div class="card" style="margin-top:18px"><h3>Audio and identity checks</h3><ul class="flags">${rep.checks.map(c=>`<li>${c.ok?'✓':'⚠'} ${esc(c.msg)}</li>`).join('')}</ul>${img}</div>`}
  if(rep.docSum){const d=rep.docSum;h+=`<div class="card" style="margin-top:18px"><h3>Cross-check with SOP and CV</h3>
@@ -1457,7 +1560,7 @@ function renderReport(rep){
   if(lv)h+=`<div class="card" style="margin-top:18px"><h3>Recording of the whole interview</h3><video controls playsinline src="${lv.url}" style="width:100%;max-width:560px;border-radius:10px;background:#000;margin-top:10px;display:block"></video><a class="btn ghost" style="margin-top:10px" href="${lv.url}" download="live-interview.${lv.ext}">Download video</a></div>`}
  h+=`<h3 style="margin:28px 0 6px;font-size:22px">Question by question</h3>`;
  h+=rep.per.map((p,i)=>{const sc=p.content??0;const col=sc>=7?'var(--ok)':sc>=4.5?'var(--warn)':'var(--bad)';const vd=vids[i];
-  const ms=[p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.longP!=null?p.longP+' long pauses':'',p.fillers!=null&&p.answered?p.fillers+' fillers':'',p.cam?'eye contact '+pct(p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
+  const ms=[p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.pauses!=null?p.pauses+' pauses':'',p.hes!=null&&p.answered?p.hes+' um/uh':'',p.cam?'camera eye contact '+pct(p.cam.camEye??p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
   const fb=[...p.risks.map(x=>'⚠ '+x),...p.flags,...(p.doc?p.doc.checks.map(x=>'Check: '+x):[]),...p.tips];
   return`<details class="qa"${i==0?' open':''}><summary><span class="qn">Q${p.n}</span><span class="qtt">${esc(p.q)}</span><span class="pill" style="background:${col}">${sc.toFixed(1)}/10</span></summary><div class="qbody">
   <div class="mrow"><span>${esc(CATS[p.cat].label)}</span>${ms.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
@@ -1488,7 +1591,7 @@ function buildPrompt(rep,json){
  if(rep.mode=='live')s+=`\nThis was a live interview with follow-up questions. Each answer below combines the candidate's replies to the main question and its follow-ups.\n`;
  if(rep.docs)s+=`\nThe candidate's submitted documents follow. Cross-check every answer against them: flag contradictions (dates, grades, employers, roles, amounts, plans) and answers recited word for word.\n${docBlock(rep.docs)}`;
  s+=`\nAssess it as a compliance officer would: genuine intention to study; knowledge of the course and university; reasons for choosing the UK; academic and career progression; financial understanding; accommodation and living plans; awareness of Student visa conditions; and whether the English is good enough to study (fluency and coherence, vocabulary, grammar, intelligibility). Treat vague, generic, memorised-sounding or inconsistent answers as weaknesses, and flag risk signals such as an agent choosing for the candidate, working to fund studies, intent to settle, or uncertain funding.\nThe transcripts come from automatic speech recognition, so ignore obvious recognition errors and missing punctuation. Speech and camera measurements from the practice app are included.\n\n`;
- rep.per.forEach(p=>{s+=`Q${p.n} [${CATS[p.cat].label}] ${p.q}\n(${p.dur??'?'}s, ${p.words} words${p.wpm?', '+p.wpm+' words/min':''}${p.longP!=null?', '+p.longP+' long pauses':''}${p.cam?', eye contact '+pct(p.cam.eye)+', looking down '+pct(p.cam.down):''}${p.timedOut?', ran out of time':''})${p.probes&&p.probes.length?'\nFollow-up questions asked: '+p.probes.join(' | '):''}\nAnswer: "${p.text||'[no answer]'}"\n\n`});
+ rep.per.forEach(p=>{s+=`Q${p.n} [${CATS[p.cat].label}] ${p.q}\n(${p.dur??'?'}s, ${p.words} words${p.wpm?', '+p.wpm+' words/min':''}${p.pauses!=null?', '+p.pauses+' pauses over 1s':''}${p.hes!=null?', '+p.hes+' hesitation sounds (um/uh)':''}${p.cam?', camera eye contact '+pct(p.cam.camEye??p.cam.eye)+', looking down '+pct(p.cam.down):''}${p.timedOut?', ran out of time':''})${p.probes&&p.probes.length?'\nFollow-up questions asked: '+p.probes.join(' | '):''}\nAnswer: "${p.text||'[no answer]'}"\n\n`});
  if(json)s+=`Reply with JSON only, no other text, in exactly this shape: {"outcome":"PASS" or "RESIT" or "FAIL","overall":0-100,"summary":"two or three sentences","english_band":"estimated IELTS-style speaking band such as 6.0","criteria":[{"name":"criterion","score":0-10,"comment":"one sentence"}],"questions":[{"n":1,"score":0-10,"strength":"one sentence","improve":"one or two sentences","better_answer":"a stronger answer outline in the first person that uses only facts the candidate gave, with [brackets] where a fact is missing"}],"consistency":[{"n":1,"issue":"a contradiction with the SOP or CV, or text recited from them"}],"red_flags":["..."]}`;
  else s+=`Give your assessment as: the likely outcome (Pass, Resit or Fail) with reasons; a score out of 100; a score out of 10 for each criterion; an estimated IELTS-style speaking band; any contradictions with the SOP or CV, or answers recited from them; then, for each question, what worked, what to improve, and a stronger answer outline in the first person that uses only the candidate's own facts, with [brackets] where a fact is missing. End with the three most important things to practise.`;
  return s;
