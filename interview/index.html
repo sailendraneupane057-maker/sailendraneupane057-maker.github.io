@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-CAS Interview Coach</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A practice app for UK pre-CAS credibility video interviews in the CAS Shield style used by York St John University. The candidate answers questions read aloud on camera while the app checks framing, eye contact and posture, transcribes the spoken answers and marks course knowledge, finances, career plans and spoken English with a pass, resit or fail style outcome. Works like an automated recorded interview platform with a mock examiner and a loadable question bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and exam-formal, like a well-run interview room; reassuring, never gamey
+   IDEA: a recording booth framed in passport burgundy, the visa-interview room on screen
+   PICTURE: the live camera stage with framing oval, REC light and live posture chips
+   COLOUR and TYPE: passport burgundy band, ink on near-white, signal red only for recording; Manrope + Source Sans 3
+   LAYOUT: burgundy top band with tabs; camera stage 3fr beside question panel 2fr; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3f4,#140b10);--panel:light-dark(#fff,#1f1319);--ink:light-dark(#1c181a,#f4edf0);--mute:light-dark(#655b61,#bcaeb5);--line:light-dark(#e3dadf,#3b2a33);--band:light-dark(#5c1532,#2b0f1c);--brand:light-dark(#7a1d42,#ec95b5);--soft:light-dark(#f8edf1,#2a1720);--rec:#e5372b;--ok:light-dark(#17725d,#62d3ae);--warn:light-dark(#9a5a00,#f2b950);--bad:light-dark(#b3261e,#ff8a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Manrope,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid transparent;background:var(--brand);color:light-dark(#fff,#1f0a13);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.rec{background:var(--rec);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.muted{color:var(--mute)}.small{font-size:14px}[hidden]{display:none!important}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.log{max-height:420px;overflow:auto;display:grid;gap:8px}.log p{margin:0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}.log p.me{background:transparent;border:1px solid var(--line);margin-left:10%}.log p b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.fc{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.fc b{margin-right:4px;font-size:14px}.fc span{background:var(--soft);border-radius:8px;padding:2px 9px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fbeef3}
+.top .in{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.brandrow{display:flex;gap:14px;align-items:center;padding-bottom:16px}
+.brandrow svg{flex:none}
+.top h1{font-size:clamp(24px,3vw,34px);font-weight:800;color:#fff}
+.top p{margin:4px 0 0;color:#efcfdb;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:#f6dbe5;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top"><div class="in">
+  <div class="brandrow">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="3" y="3" width="40" height="40" rx="9" fill="#fbeef3" opacity=".14"/><rect x="9" y="7" width="28" height="32" rx="4" fill="none" stroke="#fbeef3" stroke-width="2"/><circle cx="23" cy="21" r="7" fill="none" stroke="#fbeef3" stroke-width="2"/><circle cx="23" cy="21" r="2.6" fill="#e5372b"/><path d="M15 33h16" stroke="#fbeef3" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>Pre-CAS Interview Coach</h1><p>Practise a recorded credibility interview for York St John University, in the CAS Shield style</p></div>
+  </div>
+  <nav class="tabs" aria-label="Sections"><a href="#interview">Interview</a><a href="#live">Live interview</a><a href="#module">Questions</a><a href="#profile">Candidate</a><a href="#results">Results</a><a href="#guide">How it's marked</a></nav>
+</div></header>
+
+<section id="v-interview" class="view">
+<style>
+.room{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+.stage{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 35%,#3a1a27,#0f080b 70%);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -24px #3a0d1f}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#f2dfe7;padding:24px}
+.ph svg{opacity:.9}
+.recb{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:8px;background:#0009;color:#fff;font-weight:700;padding:6px 12px;border-radius:999px;font-size:14px}
+.recb i{width:10px;height:10px;border-radius:50%;background:var(--rec);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#000b;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;max-width:92%;text-align:center}
+.calib{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font:800 72px Manrope,sans-serif;text-shadow:0 2px 12px #000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;white-space:nowrap}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.chip[data-s=ok]::before{background:var(--ok)}.chip[data-s=warn]::before{background:var(--warn)}.chip[data-s=bad]::before{background:var(--bad)}
+.chip b{font-weight:700}
+.mic{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}
+.mic .bar{flex:1;height:8px;border-radius:5px;background:var(--line);overflow:hidden;max-width:260px}
+.mic .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
+.panel{display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:26px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:baseline}
+.steps li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--line);transform:translateY(1px)}
+.steps li[data-s=ok]::before{background:var(--ok)}.steps li[data-s=warn]::before{background:var(--warn)}.steps li[data-s=bad]::before{background:var(--bad)}
+.steps li span{color:var(--mute);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.note{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cat{background:var(--soft);color:var(--brand);font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:6px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--brand)}.dots i.c{background:var(--rec)}
+.qtext{font:700 clamp(22px,2.4vw,28px)/1.25 Manrope,sans-serif;margin:0}
+.readbox{margin:14px 0 0;padding:12px 16px;border-left:4px solid var(--brand);background:var(--soft);border-radius:8px;font-size:19px;font-weight:600;line-height:1.4}
+.timer{display:flex;align-items:center;gap:16px}
+.timer svg{flex:none}
+.timer .lab{font-weight:700}.timer .tt{font:800 34px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.live{min-height:120px;max-height:220px;overflow:auto;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:16px}
+.live:empty::before{content:"Your words will appear here as you speak.";color:var(--mute)}
+#typed{min-height:140px}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="room">
+  <div id="stageHome"><div id="stageWrap">
+    <div class="stage" id="stage">
+      <video id="cam" playsinline muted></video><canvas id="ov"></canvas>
+      <div class="ph" id="camPh">
+        <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><rect x="8" y="14" width="84" height="66" rx="12" fill="#5c1532"/><rect x="8" y="14" width="84" height="12" rx="6" fill="#7a1d42"/><path d="M92 38l20-12v44L92 58z" fill="#7a1d42"/><circle cx="50" cy="48" r="17" fill="#2b0f1c" stroke="#f2dfe7" stroke-width="3"/><circle cx="50" cy="48" r="6" fill="#e5372b"/><circle cx="44" cy="42" r="3" fill="#fff" opacity=".6"/></svg>
+        <div id="phText"><b>Camera is off.</b><br>Turn it on to check your position before the interview.</div>
+      </div>
+      <div class="recb" id="recBadge" hidden><i></i>REC <span id="recT">0:00</span></div>
+      <div class="calib" id="calib" hidden></div>
+      <div class="hint" id="hint" hidden></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="mic"><span>Microphone</span><div class="bar"><i id="micBar"></i></div><span id="micTxt">off</span></div>
+  </div></div>
+
+  <aside class="panel">
+    <div class="card" id="pSetup">
+      <h2>Get into position</h2>
+      <p class="muted">Sit alone in a quiet, bright room. Keep your head and shoulders inside the oval and look at the screen, as you would in the real recording.</p>
+      <ul class="steps" id="checklist"></ul>
+      <p class="note" id="envNote" hidden></p>
+      <div class="btns" style="margin-top:16px">
+        <button class="btn" id="btnCam">Turn on camera &amp; microphone</button>
+        <button class="btn ghost" id="btnBegin" disabled>Calibrate &amp; begin interview</button>
+        <button class="btn ghost" id="btnSpTest">Test speech</button>
+      </div>
+      <p class="small" id="spTest" style="margin:12px 0 0" aria-live="polite"></p>
+      <p class="small muted" id="sessInfo" style="margin:14px 0 0"></p>
+    </div>
+
+    <div class="card" id="pQ" hidden>
+      <div class="qhead"><span><b>Question <span id="qn">1</span></b> of <span id="qt">8</span></span><span class="cat" id="qcat">Course</span></div>
+      <div class="dots" id="dots" style="margin:10px 0 8px"></div><p class="small muted" id="clock" style="margin:0 0 14px"></p>
+      <p class="qtext" id="qtext"></p>
+      <p class="readbox" id="qread" hidden></p>
+      <div class="timer" style="margin:18px 0">
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="ring" cx="42" cy="42" r="36" fill="none" stroke="var(--brand)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="0" transform="rotate(-90 42 42)"/></svg>
+        <div><div class="lab" id="tLab">Reading the question</div><div class="tt" id="tTime">0:30</div></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="btnAnswer">Start answering now</button>
+        <button class="btn rec" id="btnFinish" hidden>Finish answer</button>
+        <button class="btn ghost" id="btnRedo" hidden>Redo question</button>
+        <button class="btn ghost" id="btnEnd">End interview</button>
+      </div>
+      <h4 style="margin:18px 0 8px">Live transcript</h4>
+      <div class="live" id="live" aria-live="polite"></div>
+      <textarea id="typed" hidden placeholder="Speech recognition isn't available here, so type your answer."></textarea>
+      <p class="small muted" id="qnote" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card" id="pDone" hidden>
+      <h2>Marking your interview…</h2>
+      <p class="muted">Collecting the last words and camera readings, then building your report.</p>
+    </div>
+  </aside>
+</div>
+</section>
+
+<section id="v-live" class="view" hidden>
+<style>
+.call{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 14px;align-items:start}
+.officer{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#6b2440,#2b0f1c 75%);display:grid;place-items:end center}
+.officer svg{width:78%;height:auto;display:block}
+.officer .nm{position:absolute;left:14px;bottom:12px;background:#000a;color:#fff;padding:4px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.officer .ring{opacity:0;transform-origin:120px 84px}
+.officer.talk .ring{opacity:1;animation:pulse 1.1s infinite}
+.officer.talk .mouth{animation:talk .22s infinite alternate}
+@keyframes pulse{50%{opacity:.3;transform:scale(1.07)}}
+@keyframes talk{to{transform:scaleY(3)}}
+.officer .mouth{transform-origin:120px 106px}
+.livebar{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.say{font:700 clamp(20px,2.2vw,26px)/1.3 Manrope,sans-serif;margin:12px 0 0}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:24px}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.status[data-s=listen] i{background:var(--rec);animation:blink 1.2s infinite}
+.status[data-s=talk] i{background:var(--brand)}.status[data-s=think] i{background:var(--warn)}
+.lset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.call,.livebar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lset{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="call">
+  <div class="officer" id="officer">
+    <svg viewBox="0 0 240 190" aria-hidden="true"><circle class="ring" cx="120" cy="84" r="60" fill="none" stroke="#ec95b5" stroke-width="3"/><path d="M34 190c5-50 40-74 86-74s81 24 86 74z" fill="#2f3340"/><path d="M100 118l20 30 20-30z" fill="#f4edf0"/><path d="M115 126h10l5 44-10 12-10-12z" fill="#7a1d42"/><path d="M58 150l28-30M182 150l-28-30" stroke="#3c4252" stroke-width="6" stroke-linecap="round"/><rect x="108" y="104" width="24" height="16" fill="#cfa792"/><circle cx="120" cy="82" r="38" fill="#d9b49f"/><path d="M82 80c0-26 17-40 38-40s38 14 38 40c-7-13-20-20-38-20s-31 7-38 20z" fill="#3a2a2a"/><circle cx="106" cy="84" r="3.4" fill="#2a1d1d"/><circle cx="134" cy="84" r="3.4" fill="#2a1d1d"/><rect class="mouth" x="111" y="104.5" width="18" height="3" rx="1.5" fill="#8a4f42"/></svg>
+    <span class="nm">Interviewer</span>
+  </div>
+  <div id="liveCam"></div>
+</div>
+<div class="livebar">
+  <div class="card">
+    <div class="qhead"><span class="status" id="lStatus" data-s="idle"><i></i><span>Ready</span></span><span class="small muted" id="lClock"></span></div>
+    <p class="say" id="lSay">A real-time practice interview, like a video call with a university officer or a UKVI credibility interview. There's no reading time: the interviewer asks, listens, and follows up on what you actually say.</p>
+    <h4 style="margin:18px 0 8px">You</h4>
+    <div class="live" id="lLive"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="lStart">Start live interview</button><button class="btn rec" id="lTalk" hidden>Answer</button><button class="btn ghost" id="lDone" hidden>I've finished answering</button><button class="btn ghost" id="lEnd" hidden>End interview</button></div>
+    <p class="small" id="lNote" style="margin:10px 0 0"></p>
+    <div class="lset">
+      <label class="f">Main questions<select id="lN"><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option></select></label>
+      <label class="f">Follow-up questions<select id="lFu"><option value="2">Up to 2 per question</option><option value="1">Up to 1 per question</option><option value="0">None</option></select></label>
+      <label class="f" id="lAiWrap" hidden>Follow-ups written by<select id="lAi"><option value="1">AI (Claude)</option><option value="0">Built-in rules</option></select></label>
+    </div>
+    <p class="small muted" style="margin:12px 0 0">Your turn ends when you stop talking for about 3 seconds, or press “I've finished answering”. You can ask the interviewer to repeat a question. Headphones stop the interviewer's voice reaching your microphone.</p>
+  </div>
+  <div class="card"><h3 style="margin-bottom:10px">Conversation</h3><div class="log" id="lLog" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section id="v-module" class="view" hidden>
+<style>
+.g2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;margin-top:18px}
+.g2 textarea{min-height:340px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sets .wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<div class="wrap">
+  <h2 style="font-size:32px">Question module</h2>
+  <p class="muted" style="max-width:70ch">Paste your questions or upload a file. One question per line works. You can add a topic, timings and key points with <code>|</code> separators. The interview starts with an audio check and a passport declaration, then picks a random mix across every topic: by default 16 questions, about 18 prompts in all, like the real one.</p>
+  <div class="g2">
+    <div>
+      <textarea id="modText" spellcheck="false" aria-label="Question module"></textarea>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn" id="modApply">Use these questions</button>
+        <label class="btn ghost" for="modFile">Upload .txt, .json or .csv</label><input type="file" id="modFile" accept=".txt,.json,.csv,text/plain,application/json,text/csv" hidden>
+        <button class="btn ghost" id="modSample">Restore YSJU question bank</button>
+      </div>
+      <p class="small" id="modMsg" style="margin:10px 0 0"></p>
+      <details style="margin-top:10px"><summary>Accepted formats</summary>
+<pre class="small">Plain lines:
+Why have you chosen York St John University?
+
+With topic, prep seconds, answer seconds and key points:
+Finance | How will you pay your fees? | 30 | 120 | tuition, deposit, sponsor
+
+JSON:
+[{"category":"Course","question":"Name two modules.","prep":30,"answer":120,
+  "keywords":["module names","dissertation"]}]
+
+CSV with a header row: category,question,prep,answer,keywords</pre>
+<p class="small muted">Topics: Background, Course, University, UK, Career, Finance, Living, Visa, General. If you leave the topic out, the app works it out from the question.</p></details>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px">Interview settings</h3>
+      <div class="sets">
+        <label class="f">Questions, plus the 2 checks<select id="sCount"><option value="0">All loaded</option><option>10</option><option>12</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>22</option><option>25</option></select></label>
+        <label class="f">Order<select id="sOrder"><option value="cover">Random, cover every topic</option><option value="seq">As listed</option></select></label>
+        <label class="f">Reading time before recording (s)<input type="number" id="sPrep" min="0" max="120" step="5"></label>
+        <label class="f">Answer time<select id="sAns"><option value="0">By topic, 30 s to 1 min 45 (3 min for multi-part)</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1 min 30</option><option value="105">1 min 45</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
+        <label class="f wide">Mode<select id="sMode"><option value="strict">Strict: one take, like the real recording</option><option value="practice">Practice: allow redoing a question</option></select></label>
+        <label class="f wide">Interviewer voice<select id="sVoice"><option value="">Best British voice available</option></select></label>
+        <label class="f">Voice speed<select id="sRate"><option value="0.85">Slow</option><option value="0.95">Normal</option><option value="1.05">Brisk</option></select></label>
+        <label class="f">Read questions aloud<select id="sRead"><option value="1">Yes</option><option value="0">No, on screen only</option></select></label>
+        <label class="f wide">Start with the audio check and passport declaration<select id="sId"><option value="1">Yes, as in CAS Shield</option><option value="0">No</option></select></label>
+      </div>
+      <p class="small muted" style="margin:14px 0 0">Real CAS Shield timings vary by university. Match these to what your invitation says.</p>
+    </div>
+  </div>
+  <h3 style="margin:28px 0 10px" id="modCount"></h3>
+  <div class="scroll"><table class="stack" id="modTable"></table></div>
+</div>
+</section>
+
+<section id="v-profile" class="view" hidden>
+<style>
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;max-width:900px}
+.pf .wide{grid-column:1/-1}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px;max-width:1100px}
+.docs textarea{min-height:200px;font-size:14px;margin-top:12px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+@media(max-width:800px){.docs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pf{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <h2 style="font-size:32px">Candidate profile</h2>
+  <p class="muted" style="max-width:70ch">Optional, but it makes the marking sharper. The app checks answers against these facts, so a fee or course name that doesn't match is flagged, as an assessor would notice. Saved only in this browser.</p>
+  <form class="pf" id="pf" autocomplete="off">
+    <label class="f">Full name (as on passport)<input type="text" name="name" placeholder="Full name"></label>
+    <label class="f">University<input type="text" name="uni"></label>
+    <label class="f wide">Course applied for<input type="text" name="course" placeholder="e.g. MSc Project Management"></label>
+    <label class="f">Intake<input type="text" name="intake" placeholder="e.g. January 2027"></label>
+    <label class="f">Previous degree and year<input type="text" name="prev" placeholder="e.g. BBA, 2023, CGPA 3.2"></label>
+    <label class="f wide">Work experience<input type="text" name="work" placeholder="Role, organisation, years"></label>
+    <label class="f">Total tuition fee (£)<input type="number" name="fee" min="0" step="1"></label>
+    <label class="f">Deposit paid (£)<input type="number" name="deposit" min="0" step="1"></label>
+    <label class="f">Sponsor and their income<input type="text" name="sponsor" placeholder="e.g. Father, hotel business"></label>
+    <label class="f">Planned accommodation<input type="text" name="accom" placeholder="e.g. University halls, £150 a week"></label>
+    <label class="f wide">Career goal after the course<input type="text" name="career" placeholder="Job title and the kind of employer at home"></label>
+  </form>
+  <h3 style="margin:36px 0 6px;font-size:24px">SOP and CV for cross-checking</h3>
+  <p class="muted" style="max-width:74ch">Add the statement of purpose and CV the university received. Each answer is then checked against them, as an assessor would: facts that match, facts that don't (grades, years of experience, dates, amounts), and answers recited word for word. The interview also asks one or two follow-up questions about them. The text stays in this browser and is only included when you use AI marking or copy the marking prompt.</p>
+  <div class="docs">
+    <div class="card" data-doc="sop"><div class="dh"><h4>Statement of purpose</h4><span class="small muted" data-st></span></div>
+      <div class="btns"><label class="btn ghost">Upload PDF, Word or text<input type="file" accept=".pdf,.docx,.doc,.txt,.md" hidden></label><button class="btn ghost" type="button" data-clear>Remove</button></div>
+      <textarea data-text spellcheck="false" placeholder="…or paste the text here" aria-label="Statement of purpose text"></textarea></div>
+    <div class="card" data-doc="cv"><div class="dh"><h4>CV</h4><span class="small muted" data-st></span></div>
+      <div class="btns"><label class="btn ghost">Upload PDF, Word or text<input type="file" accept=".pdf,.docx,.doc,.txt,.md" hidden></label><button class="btn ghost" type="button" data-clear>Remove</button></div>
+      <textarea data-text spellcheck="false" placeholder="…or paste the text here" aria-label="CV text"></textarea></div>
+  </div>
+  <div class="card" id="docFacts" style="margin-top:18px;max-width:1100px"></div>
+  <div class="docs" style="align-items:start">
+    <label class="f">Follow-up questions about the SOP and CV<select id="sDocq"><option value="1">Yes, one or two in each interview</option><option value="0">No</option></select></label>
+    <div id="aiQs" hidden><div class="btns"><button class="btn ghost" id="aiQBtn" type="button">Write follow-up questions with AI</button><button class="btn ghost" id="aiQClear" type="button" hidden>Clear them</button></div><p class="small" id="aiQMsg" style="margin:8px 0 0"></p><ol id="aiQList" class="small" style="margin:6px 0 0;padding-left:20px"></ol></div>
+  </div>
+</div>
+</section>
+
+<section id="v-results" class="view" hidden>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr);gap:24px;align-items:center;border-radius:16px;padding:26px;color:#fff;background:var(--band)}
+.hero.pass{background:linear-gradient(135deg,#0f5a49,#17725d)}.hero.resit{background:linear-gradient(135deg,#7a4a00,#a66300)}.hero.fail{background:linear-gradient(135deg,#7a1414,#a52a22)}
+.hero h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+.hero p{margin:8px 0 0;color:#ffffffdd}
+.hero .tag{font-weight:700;font-size:14px;opacity:.85}
+.big{font:800 clamp(56px,8vw,84px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.big small{display:block;font-size:15px;font-weight:600;opacity:.85;margin-top:6px}
+.subs{display:grid;gap:8px}
+.subs div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff33;padding-bottom:6px}
+.subs b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.row .b{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.row .b i{display:block;height:100%;border-radius:6px}
+.row b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv-ok{background:var(--ok)}.lv-warn{background:var(--warn)}.lv-bad{background:var(--bad)}
+.flags{margin:0;padding-left:20px}.flags li{margin:6px 0}
+.qa{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.qa summary{display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none;min-height:44px}
+.qa summary::-webkit-details-marker{display:none}
+.qa .qn{font-weight:800;color:var(--brand);flex:none}.qa .qtt{flex:1;font-weight:600}
+.pill{flex:none;font-weight:800;padding:3px 10px;border-radius:999px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qbody{padding:0 16px 16px;display:grid;gap:12px}
+.mrow{display:flex;flex-wrap:wrap;gap:6px}
+.mrow span{background:var(--soft);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap}
+.qg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.qg video{width:100%;max-height:300px;border-radius:10px;background:#000}
+.qbody h4{margin:0 0 6px}
+.tx{background:var(--soft);border-radius:10px;padding:10px 12px;margin:6px 0 0}
+.qbody ul{margin:4px 0 0;padding-left:20px}.qbody li{margin:4px 0}
+.ai textarea{min-height:200px;font-size:14px}
+.hist td,.hist th{white-space:nowrap}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr) auto}.hero .subs{grid-column:1/-1}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.qg{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em}}
+</style>
+<div class="wrap" id="report"></div>
+</section>
+
+<section id="v-guide" class="view" hidden>
+<style>
+.gd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.gd ul{padding-left:20px;margin:8px 0 0}.gd li{margin:6px 0}
+@media(max-width:900px){.gd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <h2 style="font-size:32px">How the real interview works, and how this app marks you</h2>
+  <div class="gd">
+    <div class="card"><h3>The real CAS Shield interview</h3><ul>
+      <li>York St John may ask offer holders to complete a pre-CAS interview or questionnaire through Enroly CAS Shield before issuing a CAS.</li>
+      <li>It is recorded, not live, in English, and also assesses your spoken English. York St John says it is not a test: speak naturally and don't memorise answers.</li>
+      <li>Expect about 17 to 18 prompts. The first two are checks: reading a short sentence to test the audio, then holding up your passport while reading a declaration.</li>
+      <li>Each question stays on screen for about 30 seconds before recording starts. Most answers get 30 seconds to 1 minute 45 (longer for course, university and finance; up to 3 minutes for broad questions). There is one take per question.</li>
+      <li>Topics at York St John: the university, its facilities and teaching resources, the city, housing and travel plans, why this course, your background, career plans, and how you will pay fees, living costs and accommodation. Visa rules can come up too. A random, unrelated question may appear to catch scripted answers.</li>
+      <li>University staff watch the recording. Outcomes are usually pass, resit (for borderline answers, sometimes on one topic only) or reject.</li>
+      <li>English is judged informally: if you can't be understood, that counts against your credibility.</li>
+      <li>Reading notes, help from someone off camera or another person in the room can lead to automatic rejection.</li>
+    </ul></div>
+    <div class="card"><h3>How this app scores you</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Weight</th><th>What it measures</th></tr></thead><tbody>
+      <tr><td>Credibility</td><td class="n">50%</td><td>For each answer: key points covered for the topic, specific facts (figures, names, dates), reasons given, length, match with your profile. Penalties for vague, generic, unsure or risky answers.</td></tr>
+      <tr><td>Spoken English</td><td class="n">30%</td><td>Fluency (pace, long pauses, fillers), vocabulary range, sentence variety, clarity (how well the speech was recognised).</td></tr>
+      <tr><td>Camera and conduct</td><td class="n">20%</td><td>Eye contact with the screen, framing and distance, upright posture, staying in frame. Looking down often, glancing aside or a second face are flagged.</td></tr>
+      </tbody></table></div>
+      <p class="small muted">Practice outcome: 70 or more with no weak topic and no risk signal is a likely pass; 55 to 69, or a weak topic, is borderline (resit likely); below 55 is a likely fail. A second person in frame or leaving the camera is marked as a conduct failure.</p>
+      <p class="small muted">If you add an SOP and CV on the Candidate tab, every answer is also checked against them. A contradiction (a different GPA or years of experience, for example) counts as a risk signal, and answers recited word for word are flagged.</p>
+      <p class="small muted">These are automated estimates to guide practice, not an official decision. People mark the real interview.</p>
+    </div>
+    <div class="card"><h3>Live interview mode</h3><ul>
+      <li>Practice for a live video interview, such as a UKVI credibility interview or a university's online interview with an officer.</li>
+      <li>There is no reading time. The interviewer asks, listens, and asks follow-up questions when an answer is vague, misses a key fact, contradicts your SOP or CV, or raises a risk.</li>
+      <li>Your turn ends after about 3 seconds of silence. Ask “Could you repeat that?” if you need to. Very long answers get cut short, as a real officer would.</li>
+      <li>The report adds the full conversation, the follow-up questions and how quickly you started each answer.</li>
+    </ul></div>
+    <div class="card"><h3>Set up like the real thing</h3><ul>
+      <li>Laptop on a table, camera at eye level, face and shoulders in frame.</li>
+      <li>Light in front of you, not behind. Plain background, door closed, phone away.</li>
+      <li>Use Chrome or Edge. Allow the camera and microphone when asked.</li>
+      <li>Keep your passport nearby: CAS Shield asks you to show your ID on camera, and this app starts with the same check.</li>
+    </ul></div>
+    <div class="card"><h3>Answers that score well</h3><ul>
+      <li>Lead with the direct answer, then a reason, then a specific fact: a module name, a figure in pounds, a date.</li>
+      <li>Speak in your own words. Memorised paragraphs sound flat and assessors notice.</li>
+      <li>Know your numbers: fee, deposit, balance, living costs, who pays and from what income.</li>
+      <li>Link the course to your past study and to a real job back home.</li>
+      <li>Use the 30 seconds of reading time to plan two or three points. Course, university and finance questions get the most time, so use it: a direct answer, then reasons and facts.</li>
+      <li>Know the money rules: for the York campus, £1,136 a month for 9 months (£10,224) on top of the first-year fee, held for 28 consecutive days, and a deposit of 50% of the first-year fee.</li>
+    </ul></div>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('pcic.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pcic.'+k,JSON.stringify(v))}catch(e){}}};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,isFinite(x)?x:a));
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pct=x=>x==null?'–':Math.round(x*100)+'%';
+const lv=x=>x==null?'':x>=0.7?'ok':x>=0.5?'warn':'bad';
+
+/* ---------- topics, key points and risk phrases ---------- */
+const CATS={
+ background:{label:'Study & work background',short:'Background',tip:'State your degree, institution, year and result. Explain any gap with what you did and the evidence you could show, and link it to this course.',kw:['bachelor','degree','graduated','graduation','college','university','cgpa','gpa','percentage','division','distinction','2021','2022','2023','2024','2025','2026','worked','work experience','job','internship','project','thesis','research','gap','experience','field','company','organisation']},
+ course:{label:'Course knowledge',short:'Course',tip:'Name the course exactly, its length and start date. Name two or three modules and what you will learn in each, plus the dissertation or project, and how it builds on your previous study.',kw:['module','modules','dissertation','research project','credits','semester','trimester','one year','12 months','twelve months','september','january','intake','lecture','seminar','assessment','coursework','placement','practical','skills','learn','programme','curriculum','msc','masters','research methods','specialise','theory','analysis']},
+ university:{label:'Choice of university',short:'University',tip:'Give reasons only this university fits: named modules, teaching style, facilities, staff, location in York, cost or scholarship. Name another university you compared and say why you chose this one.',kw:['york st john','york','tef','teaching resources','resources','gold','teaching excellence','ranking','ranked','campus','city centre','facilities','library','lecturers','staff','research','student satisfaction','support','careers','employability','scholarship','fee','affordable','compared','other universities','class size','small classes','modules','placement','historic','safe']},
+ uk:{label:'Choice of the UK',short:'UK',tip:'Compare the UK with home and other destinations on course length, cost, content and recognition. Show the decision is about education and that you plan to return.',kw:['one year','shorter','duration','recognised','recognized','quality assurance','research','practical','compared','australia','canada','usa','america','nepal','home country','not available','cost','value','global','reputation','return','come back','english','time']},
+ career:{label:'Career plans',short:'Career',tip:'Name a realistic job title and the kind of employer at home, how the course skills apply there, and a rough timeline. Plans that depend on staying in the UK raise doubts.',kw:['career','job','role','position','officer','manager','analyst','consultant','lecturer','researcher','return','go back','come back','nepal','home country','organisation','organization','company','ngo','ingo','government','ministry','private sector','salary','promotion','own business','five years','goal','plan','experience','contribute']},
+ finance:{label:'Finances',short:'Finance',tip:'Know your exact figures: total tuition fee, the deposit (York St John asks for 50% of the first-year fee) and the balance; the York campus living-cost requirement of £1,136 a month for 9 months (£10,224) held for 28 consecutive days; who sponsors you, their income source and where the money is held.',kw:['tuition','1,136','10,224','consecutive','first year','fee','fees','pounds','deposit','paid','balance','remaining','sponsor','sponsored','father','mother','parents','family','income','salary','business','farming','land','bank','savings','loan','education loan','fixed deposit','28 days','living costs','maintenance','per month','monthly','nine months','9 months','budget','scholarship','afford']},
+ living:{label:'Accommodation & UK life',short:'Living',tip:'Say where you will live, the weekly or monthly cost and whether it is booked. Show you know York and its cost of living.',kw:['accommodation','halls','travel','walk','cycle','hall','room','flat','house','shared','en suite','ensuite','rent','per week','weekly','per month','bills','included','booked','booking','landlord','private','walking','bus','minutes','city centre','york','weather','cold','groceries','transport','budget','cost of living','minster','history']},
+ visa:{label:'Visa rules awareness',short:'Visa',tip:'Show you know the main conditions: limited work hours in term time, attendance and engagement, keeping the university informed, and leaving or switching lawfully when the visa ends.',kw:['20 hours','twenty hours','hours per week','term time','vacation','holidays','full time','attendance','attend','engagement','conditions','rules','evisa','brp','compliance','report','sponsor','cas','dependants','dependant','nhs','ihs','healthcare','surcharge','overstay','expire','leave the uk','graduate route','priority','study first']},
+ check:{label:'Audio and identity checks',short:'Check',tip:'',kw:[]},
+ general:{label:'Spontaneous English',short:'General',tip:'Answer naturally in full sentences. Extend with a reason and an example rather than one short line.',kw:[]}
+};
+const CAT_ORDER=['background','course','university','uk','career','finance','living','visa','general'];
+const CORE=['course','university','uk','career','finance'];
+const GENERIC=['world class','high quality education','quality education','good education','good university','best university','best education','multicultural','diverse culture','my dream','dream country','very good','famous','reputed','highly ranked','better opportunities','great opportunities','good opportunities','better future','good future','developed country','advanced technology'];
+const UNSURE=["i don't know","i do not know",'not sure',"i don't remember",'i forgot','no idea',"can't remember","i am not aware","i'm not aware"];
+const RISKS=[
+ [/\b(agent|agency|consultancy|consultant|counsellor|counselor)\b.{0,40}\b(suggest|chose|choose|told|recommend|select|decid)/,'An agent or consultancy chose for you. Assessors want to hear that you researched and chose it yourself.'],
+ [/\b(earn|make|making|earning) (some |good |enough )?(money|income)\b|\bpay (for )?(my |the )?(fees|tuition|rent|living)\b.{0,25}\b(work|working|job)\b|\bpart time (job|work)\b.{0,30}\b(fees|tuition)\b|\bwork full time\b/,'Talks about earning money or paying costs by working in the UK. Relying on UK work to fund study is a serious credibility concern.'],
+ [/\bsettle\b|\bpermanent(ly)?\b|\bpr\b|permanent residen|citizenship|\bilr\b|stay in the uk (forever|for ever|long term)|never (go|come) back|not (go|come) back/,'Suggests you might want to stay in the UK rather than return after your studies.'],
+ [/easy (visa|to get)|visa is easy|just (want|need) (a |the )?visa|without ielts/,'Focuses on how easy entry is rather than on the education.'],
+ [/\bany (university|course|subject)\b|doesn'?t matter which|whatever course/,'Suggests your choice of course or university was not deliberate.'],
+ [/someone (else )?will (pay|manage|arrange)|(friend|relative)s? will (pay|lend|give)|i will manage (somehow|later)/,'Funding sounds uncertain. Be exact about who pays and where the money comes from.']];
+const ACAD=new Set('analyse analyze analysis approach research theory framework strategy strategic significant develop development sustainable sustainability policy management environment environmental community practical knowledge skills professional opportunity specific specialise specialize contribute enhance evaluate implement data methodology perspective industry sector global international experience qualification curriculum module dissertation placement assessment critical innovative technical efficient infrastructure economic financial budget sponsor accommodation career objective consequently furthermore however therefore although regarding particularly essentially responsible responsibility leadership organisation organization institution employability competitive expertise application relevant relevance resources monitoring evaluation stakeholders'.split(' '));
+const FILLERS=/\b(um+|uh+|erm+|er|hmm+|ah|you know|i mean|basically|actually|kind of|sort of)\b/g;
+const COMPLEX=/\b(which|who|whom|whose|that|where|although|though|while|whereas|unless|because|since|so that|in order to|if|when|whether|after|before|until|than|would|could|might|should|have been|has been|had|will be|going to|not only|as well as|such as|in addition|however|therefore|moreover)\b/g;
+const REASONS=/\b(because|so that|therefore|which (will|would)|this will|as a result|in order to|for example|for instance|such as|that is why|which is why|firstly|secondly|finally|in addition|moreover|also)\b/g;
+
+const norm=t=>(' '+String(t||'').toLowerCase().replace(/£/g,' pounds ').replace(/[‘’]/g,"'").replace(/[-–—_/]/g,' ').replace(/[^a-z0-9' ,.]/g,' ').replace(/\s+/g,' ')+' ');
+const reCache=new Map();
+const has=(n,term)=>{term=norm(term).trim();if(!term)return false;let r=reCache.get(term);if(!r){r=new RegExp('(^|[^a-z0-9])'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])');reCache.set(term,r)}return r.test(n)};
+const words=t=>(String(t||'').toLowerCase().match(/[a-z']+|\d[\d,.]*/g)||[]);
+
+function detectCat(t){t=t.toLowerCase();
+ const R=[['course',/module/],['visa',/visa|work(ing)? (while|during|part)|hours|rules|conditions|attendance|dependant|immigration|brp|evisa|graduate route|overstay|comply/],['living',/accommodat|where will you (live|stay)|rent|halls|cost of living|life in|weather|city of york|about york/],['finance',/fund|financ|fee|tuition|pay|paid|sponsor|money|afford|cost|loan|bank|scholarship|deposit|expens|income|budget/],['background',/introduce|yourself|previous|bachelor|undergraduate|academic background|graduat|gap|work experience|currently (work|doing)/],['career',/career|job|after (you )?(complete|finish|graduat)|future|plans? after|return|employ|five years/],['uk',/\buk\b|united kingdom|britain|england|other countr|australia|canada|usa|america|home country/],['university',/universit|york st john|this institution|why york/],['course',/course|programme|program|subject|degree|master|msc|dissertation|syllabus|study/]];
+ for(const [k,r] of R) if(r.test(t)) return k; return 'general';}
+function normCat(c){c=String(c||'').toLowerCase().trim();if(!c)return '';
+ const M=[['finance',/fin|fund|money|fee/],['course',/course|module|program/],['university',/uni|institution|college choice/],['uk',/^uk|country|britain/],['career',/career|future|job|plan/],['living',/accom|living|life|york|city/],['visa',/visa|rule|immig|compliance/],['background',/back|educ|personal|intro|gap|academic|work/],['general',/general|random|spont|english|other/]];
+ for(const [k,r] of M) if(r.test(c)) return k; return '';}
+
+/* ---------- question module ---------- */
+const SAMPLE=`# YSJU probable pre-CAS questions (updated bank)
+# Format: Topic | Question. Topics: Background, Course, University, UK, Career, Finance, Living, Visa, General
+# Introduction
+General | Describe yourself in three (3) words.
+Background | How would you like to introduce yourself?
+# Why the UK?
+UK | What do you think will be the three biggest benefits of studying and living in the UK?
+UK | What factors influenced your decision to choose the UK as your study destination?
+UK | How do you believe the UK education system will benefit your academic and professional goals?
+UK | Why did you choose the UK for Further Education?
+UK | What inspired you to study in the UK? Please give at least three reasons.
+UK | How did you weigh the costs of studying in the UK against the potential benefits when making your decision?
+UK | How will your studies in the UK benefit your career or further education?
+UK | Do UK graduates have more advantages getting a job in your country? If yes, why?
+UK | What aspects of British life and culture are you looking forward to experiencing as a student?
+UK | How did the cost to study in the UK, compared to other countries you considered?
+UK | How did the reputation of UK universities influence your choice to study there?
+UK | In what ways do you think studying in the UK will broaden your worldview?
+UK | How popular is it to study in the UK in your country?
+UK | Why is the cultural diversity in the UK important to your decision to study there? How did you evaluate the quality of education in the UK against other countries? What kind of student support services and facilities do you expect to find in the UK?
+UK | How did you evaluate the quality of education in the UK against other countries?
+UK | What kind of student support services and facilities do you expect to find in the UK?
+UK | Are there unique opportunities or resources in the UK that you think will help you develop and learn? What are your expectations for student life in the UK, and how do you think it differs from your home country?
+UK | How did the reputation of UK universities influence your choice to study there? In what ways do you think studying in the UK will broaden your worldview?
+UK | What are the top three challenges you anticipate facing while living in the UK? What are the top three benefits you see in studying and living in the UK?
+UK | What factors could impact your decision to NOT pursue your education in the UK? What recent news about the UK have you heard?
+UK | What was the most important factor from UK universities that influenced your decision to study there? How do you think studying in the UK will improve your personal development and cultural understanding? What events or experiences made you prefer the UK as a place to study?
+UK | How do you believe the UK's education system will help your educational and career goals? What features of the UK's higher education system interest you the most?
+UK | Can you give at least three reasons for choosing to study in the UK?
+UK | List 3 advantages and disadvantages of studying in the UK and in your home countries? Did anyone influence your decision to choose the UK?
+UK | How do you think studying in the UK will affect your views on global issues or your home country? What parts of British culture or history are you especially keen to learn more about?
+UK | What differences do you see between universities in the UK and those in your country? How do you believe studying in the UK will deepen your understanding of British culture?
+UK | What aspects of British life and culture are you looking forward to experiencing as a student? How did the cost to study in the UK, compared to other countries you considered?
+UK | How have you prepared to adapt to the different culture and education system in the UK? What are the first three things you plan to do upon arriving in the UK?
+UK | How did your previous school experiences influence your decision to study in the UK?
+# Which University & Why?
+University | What is the name of the university you have applied for and why have you chosen it?
+University | What is the full name of your university which you have chosen?
+University | What are some unique features or strengths of this university that attract you?
+University | How does this University’s reputation and ranking influence your decision to study here?
+University | What factors led you to choose this specific university for your studies?
+University | What made you choose this university over others in the UK?
+University | What aspects of the university’s campus and facilities do you find most appealing?
+University | How do you think studying at this university will help you achieve your long-term goals and aspirations?
+University | How did the university's location or campus environment affect your choice?
+University | How do you think the university's location and surrounding area will contribute to your overall study experience?
+University | Can you discuss the main reasons you prioritized this university over others?
+University | How do you plan to contribute your unique academic background and experiences to your chosen course and the university community?
+University | What specific skills or knowledge do you hope to gain from your studies at our university that will benefit your future career?
+University | What unique features or strengths of other universities caught your attention?
+University | Did the experiences of current or former students influence your decision to study at this university?
+University | What aspects of the universities you considered were appealing to you?
+University | How did you collect feedback from current students or alumni of other universities?
+University | What special resources, facilities, or services influenced your decision to apply to this university?
+University | How do the teaching style, faculty, and courses at this university align with your learning objectives?
+University | How does this university's teaching and learning approach match your academic preference?
+University | How did the reputation and ranking of other universities influence your decision?
+University | How did your friends, family, or academic advisors influence your decision to attend this university?
+University | How did the locations and campus environments of other universities influence your decision?
+University | Why did you choose this particular university for your studies?
+University | What networking, internship, or career opportunities does this university offer that appeal to you?
+University | How do you think your chosen university stands out from others offering similar courses?
+University | How did you research and compare universities before choosing this one?
+University | What about the university's history or reputation made you want to study there?
+University | How did the reputation and ranking of this university affect your choice to study here?
+University | How did you research and compare the universities you considered?
+University | What are the main reasons you prioritised this university over others?
+University | How did the location or campus environment of the university influence your choice?
+University | How did you consider the benefits and drawbacks of each university before making your final choice?
+University | Why did you choose this university over others in the UK?
+University | Which other universities did you consider before making your final decision, and why?
+University | Which parts of the university's campus and facilities appeal to you most?
+# Reasons for Choosing this Course?
+Course | Why do you want to study the course?
+Course | Your main objective is to study the course.
+Course | Why did you choose this course over other programs related to your field?
+Course | What do you hope to achieve academically and personally by the end of your chosen course?
+Course | What aspects of your academic background are most relevant to your chosen course in the UK?
+Course | What are the key topics you will learn in your course?
+Course | What are some key Skills you expect to develop throughout your course of study?
+Course | How significant is collaboration with others in your course?
+Course | What aspects of the curriculum and structure of your course appeal to you the most?
+Course | How will you manage your time for classes, homework, and other responsibilities?
+Course | How does your chosen course compare to similar courses at other institutions?
+Course | What unique aspects of the course in the UK attracted you to study there?
+Course | What are you most looking forward to learning in your course?
+Course | Do you intend to join any extracurricular clubs or groups related to your studies?
+Course | How have your past studies prepared you for your course at the university?
+Course | What is the main focus of your course and what do you aim to achieve by studying it? How does your chosen course align with your previous studies and interests?
+Course | How do you think your course will help you achieve your career goals?
+Course | What are you most looking forward to learning in your course? What key skills do you expect to gain from your studies?
+Course | What aspects of the curriculum and structure of your course appeal to you the most? How will you manage your time for classes, homework, and other responsibilities?
+# Accommodation
+Living | Where will you stay? Describe your accommodation, rent, distance to the university, travel details, etc.
+Living | What type of accommodation are you planning to live in while studying at the university?
+Living | What steps have you taken to ensure your chosen accommodation is within your budget and can be financially managed during your studies?
+Living | How do you plan to commute between your accommodation and the university campus or other important locations?
+Living | Describe the accommodation you’ve chosen for your stay in the UK and explain why it suits your academic and personal needs.
+Living | How did you research and compare different accommodation options before making your decision?
+Living | What factors influenced your choice of accommodation, such as cost, location or amenities?
+Living | How do you think your chosen accommodation will enhance your study experience and well-being?
+Living | What are your plans for engaging with housemates or neighbours to create a supportive living environment in the UK?
+Living | Did you consider living with roommates, and why did you choose or reject this option?
+Living | How do you intend to create a comfortable living and study space in your accommodation?
+Living | How do you plan to engage with fellow residents and build a community in your accommodation?
+Living | Do you plan to live on-campus or off-campus and why?
+Living | How will the location of your accommodation contribute to your academic success and well-being?
+Living | What resources or advice did you seek when searching for accommodation?
+Living | What safety features or measures did you consider when choosing your accommodation, and how do they meet your priorities as an international student?
+Living | How did the availability of university-managed accommodation influence your decision?
+Living | How will you balance your academic commitments with your responsibilities as a tenant?
+Living | Did you consider alternatives like homestays or short-term rentals? What are your thoughts on these options?
+Living | What safety and security measures were important to you in choosing your accommodation?
+Living | What amenities or features, like private or shared facilities, were you looking for in your accommodation?
+Living | What steps have you taken to make sure your chosen accommodation fits your budget during your studies?
+Living | Describe the accommodation you've chosen for your stay in the UK and explain why it suits your needs.
+Living | How did you research and compare various accommodation options?
+Living | What advice would you offer to future students looking for accommodation at the university?
+Living | How do you plan to adapt to living independently or with new roommates while at university?
+Living | How do you plan to travel between your accommodation and the university or other key locations?
+Living | What is your approach to finding accommodation and what challenges do you anticipate or have already faced?
+# Working restrictions
+Visa | Are you aware of the restrictions on working while studying in the UK on a student visa?
+Visa | Do you know how many hours you are allowed to work as a student in the UK?
+Visa | Can you explain the restrictions on working hours for international students in the UK under your visa type?
+Visa | How familiar are you with the rules and regulations related to working on a student visa in the UK?
+Visa | Are you familiar with the work rules for international students in the UK?
+# Financial Support
+Finance | Can you explain how you have saved or prepared financially for your studies in the UK, including any savings or family contributions?
+Finance | Have you researched the UKVI financial requirements for international students? If so, how have you ensured you meet these requirements?
+Finance | Have you researched the living costs near your university and how has this affected your budget?
+Finance | Discuss the primary sources of funding you will use to support your studies and living expenses.
+Finance | How do you plan to cover any unexpected expenses that may arise during your time at the university?
+Finance | How have you budgeted for your living expenses, including accommodation, transportation, food, and other day-to-day costs?
+Finance | How important was the overall cost of studying (tuition fees and living expenses) in your decision to pursue your chosen course and university?
+Finance | What financial advice would you offer to others who want to study at your university?
+Finance | How have you prepared financially for your studies in the UK, such as saving money or receiving family support?
+Finance | How do you plan to pay for your tuition and living costs in the UK?
+Finance | What’s your course fee and who will support the payments?
+Finance | How will you save money and cut costs while studying?
+Finance | How will you manage your money and studies at the same time?
+Finance | What financial challenges do you expect and how will you address them?
+Finance | How have you planned your budget for housing, travel, food, and daily expenses?
+Finance | How will you deal with changes in currency exchange rates and living costs during your studies?
+Finance | How will you handle currency exchange rates and their effect on your budget while you study in the UK?
+Finance | How did you find and choose your funding options?
+Finance | Have you thought about the costs of travelling home during breaks, and how have you included these in your budget?
+Finance | How will you manage and spend your money wisely while studying?
+Finance | How has your family or others supported you financially for university?
+Finance | Do you have a plan for unexpected financial emergencies in the UK?
+# Career Plan
+Career | Are you planning to return to your home country, stay in the UK, or explore opportunities in other countries after graduating?
+Career | Can you describe your short-term and long-term goals after completing your degree at our university?
+Career | How do you think the knowledge gained from this course will contribute to your future career goals?
+Career | What are your plans after completing your studies in the UK?
+Career | How do you think your studies in the UK will contribute to your professional development and future career prospects?
+Career | How could working in the UK provide you with skills useful for your future career?
+Career | What is your dream job or ideal workplace after graduation?
+Career | How important is getting work experience in the UK for your career goals?
+Career | How will the knowledge from your course be applicable in your future job?
+Career | How do you believe your course and university will contribute to your long-term job stability and financial security?
+Career | What career do you aspire to, and how will your course help you achieve this?
+Career | How will you transition from being a student to starting your career?
+Career | How do you plan to use your university's career services to achieve your job objectives?
+Career | How do you think studying abroad will distinguish you in the job market?
+Career | What are the benefits of having an internationally recognised degree, and how will it help your career?
+Career | Have you considered starting your own business? Why or why not?
+Career | How will you stay updated with developments in your field after graduation?
+Career | How do you plan to stay connected with your university friends after graduation?
+Career | What are the industries or sectors you are interested in pursuing a career in after completing your studies?
+Career | What are your expectations regarding the job market and employment opportunities in your chosen field after graduation?
+Career | Are there any specific companies or locations where you would like to work after graduating?
+Career | What types of jobs or industries interest you after graduation?
+Career | What are the biggest challenges to achieving your career goals, and how will you overcome them?
+# Extra Questions
+Background | When was your last education qualification completed and what have you been doing professionally since?
+Visa | Have you ever received a visa refusal? If so, please explain why?
+General | Do you have any known health conditions that may affect your ability to study with us?
+General | How do you believe your UK study experience will differ from studying in your home country?
+General | How have you used your teachers' advice to improve in school?
+General | Who is the teacher that has inspired you the most, and why?
+General | What are your expectations of the cultural differences between your home country and the UK?
+General | If you had the opportunity to create a new course or club at our university, what would it be and why?
+General | Are there any foods you are looking forward to trying in the UK? Why?
+General | How do you plan to stay connected with your family and friends back home while studying in the UK?
+General | What do you enjoy doing in your spare time?
+General | How do you typically handle homesickness, and what strategies do you plan to use to cope with it?
+General | What is the first career you dreamed of having as a kid?
+General | What can you tell me about the British weather?
+General | How have you maintained or improved your English language skills in preparation?
+General | What was your Favourite Subject in school and why?
+General | If you could only bring one item from your home country to share with your fellow students, what would it be and why?
+Visa | How do you plan to balance your studies and a part-time job?
+General | What are your strengths and weaknesses?
+General | Tell me about your birthplace.
+General | What are your suggestions to tourists who want to visit your country?
+General | Which are the places and foods tourists shouldn’t miss if they visit your country?
+General | What’s your main aim in life?
+General | Tell me about your family background.
+General | Describe your favorite food.
+General | Describe your favorite place.
+General | How is your country’s weather?
+General | Can you name three famous tourist attractions in the UK?
+General | Which city in the UK are you most excited to visit and why?
+General | What three things do you think the UK is most famous for?
+Background | How have your past academic achievements prepared you for studying at a UK university?
+General | What hobbies or interests do you have outside of your academic pursuits?
+Visa | Are you planning to bring any family members with you to the UK? If yes, please describe what they will be doing while you study.
+General | What is your favourite type of exercise and why do you prefer it?
+General | What is your favourite season and what do you like about it?
+General | What study methods have you found effective in school?
+General | Can you share a memorable travel experience or an interesting place you've visited and what you learned from it?
+General | Can you tell us about a time when you managed multiple responsibilities and still succeeded in school?
+General | What advice would you give to your 15-year-old self?
+General | If you could become an expert in any field instantly, what would it be?
+Course | How do you plan to expand on what you've already learned in your new course?
+General | How do you think meeting students from various backgrounds will benefit you in the future?
+General | Can you share your experiences with group projects in your studies?
+General | What challenges have you faced in school and how did you handle them?
+General | Can you share a book, movie, or event that significantly influenced your perspective or worldview?
+General | How do you plan to use advice from teachers and classmates to improve in your studies?
+General | Have you ever changed your opinion about something you initially disliked?
+General | If you could have any exotic animal as a pet, what would you choose?
+General | If you could win an Olympic medal in any sport, real or imagined, which would it be and why?
+Career | What personal and professional challenges do you anticipate facing after graduation?
+General | What challenges did you face in your past studies, and how did you overcome them?
+Visa | Are you planning to bring any family members with you to the UK, such as your spouse, partner, or child? If yes, please describe what they will be doing while you study.
+General | What soft skills do you think are crucial for success in your career?
+Finance | How will you manage your money in the UK, including opening a bank account and making a budget?
+General | If you didn't need to sleep, how would you use the extra time? What is a dream of yours that you haven't yet fulfilled?
+General | What advice would you give to future students who are considering multiple universities based on your experience?
+Course | Why did you choose this course over others in the same subject?
+General | What is your favourite book and why do you like it?
+General | Do you have any relatives in the UK?
+General | How do you plan to use advice from teachers and classmates to improve in your studies? What do you hope to learn by the end of your course?
+General | If you had to eat the same meal every day, what would it be and why?
+Background | What have you excelled at in school so far?
+Career | How do you plan to continue learning and growing professionally after university?
+General | How do you stay updated on current events, and how do you think studying in the UK will broaden your understanding?
+Finance | How did the cost of studying, including tuition and living expenses, affect your decision to choose your university?
+Visa | How do you think working part-time could help you learn about UK culture?
+General | What are your major goals, and how will studying in the UK help you achieve them?
+Background | Which aspects of your school history will be most useful for your course in the UK?
+Visa | What skills do you possess that would help you secure a part-time job in the UK?
+General | What is the best book you have read, and why did it stand out to you? What is the best film or TV series you've seen, and why is it your favourite? What is your favourite animal and why?
+Finance | What have you done to reduce your living costs in the UK, like finding affordable housing and transport or budgeting for groceries?
+General | How have you improved your English for studying in the UK?
+Visa | What advice would you give to other international students planning to work while studying in the UK?
+General | How do you plan to use your university contacts to support your career after graduation?
+Visa | Are you planning to work in the UK, and if so, what job?
+Visa | How do you plan to manage your time and stay organised to succeed in both your studies and job in the UK?
+General | Describe any group projects you have worked on and how they will help you in your studies in the UK
+General | What is the best advice you have ever received?
+General | What challenges did you face when narrowing down your options and making your final decision?
+General | What are the advantages and disadvantages of taking a gap year after university before starting work?
+Career | What are the 3 main jobs you can be offered in your country when completing this course? How do you plan to stay engaged and focused throughout your course?
+General | Describe any group projects you have worked on and how they will help you in your studies in the UK.
+General | How have your teachers or lecturers influenced your academic and career plans?
+Visa | What challenges do you anticipate from working and studying at the same time in the UK?
+General | What are three things you think the UK is famous for? What are three famous tourist attractions in the UK? What UK foods are you excited to try and why?
+General | How will you change your current study habits to succeed in your course at university?
+General | Do you have friends who are like family to you?
+Background | Can you summarise your educational background and the subjects you studied, including how well you did?
+Visa | What have you researched about part-time jobs and related rules in the UK?
+Career | How will you stay informed about changes in your industry's job market?
+General | What advice would you give to your 15-year-old self based on what you know now? If you could become an expert in any field instantly, what would it be?
+General | How do you plan to use your time in the UK for both academic and personal growth? What types of food do you like, and are there any British dishes you are eager to try? What places in the UK do you plan to visit during breaks, and why do they interest you?
+Visa | Are you looking to get a part-time job while studying in the UK?
+Finance | How did the costs of tuition and living influence your choice of course and university?
+General | Are there any role models who have inspired your career choices?
+General | There might be only 2 days in a week to attend your classes, how do you plan to spend the rest of the days when you are free?
+General | If you could be someone famous for a day, who would it be and why? How do you like to spend a day off?
+General | What song makes you want to dance every time you hear it? How would you like to celebrate your birthday?
+Career | What strategies do you have for finding a job and networking in your field after graduation?
+General | How did your friends, family, or academic advisors influence your decision when considering different universities?
+General | What qualities do you look for in people you spend time with? Describe your ideal day.`;
+const toArr=v=>Array.isArray(v)?v.map(String):String(v||'').split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+function splitCSV(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c=='"'&&line[i+1]=='"'){cur+='"';i++}else if(c=='"')q=false;else cur+=c}else if(c=='"')q=true;else if(c==','){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(s=>s.trim())}
+function parseModule(raw){
+ raw=String(raw||'').trim();if(!raw)return [];let items=[];
+ if(raw[0]=='['||raw[0]=='{'){let j=JSON.parse(raw);if(!Array.isArray(j))j=j.questions||j.items||j.module||[];
+  items=j.map(o=>typeof o=='string'?{text:o}:{text:o.question||o.q||o.text||'',cat:o.category||o.topic||o.cat,prep:+o.prep||+o.prepare||+o.prep_time||0,ans:+o.answer||+o.time||+o.answer_time||+o.answerTime||0,kw:toArr(o.keywords||o.key_points||o.points||o.keyPoints)});}
+ else{const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
+  if(lines.length&&/question/i.test(lines[0])&&lines[0].includes(',')&&!lines[0].includes('|')){const h=splitCSV(lines[0]).map(x=>x.toLowerCase());const ix=k=>h.findIndex(x=>x.includes(k));
+   const iq=ix('question'),ic=Math.max(ix('categ'),ix('topic')),ip=ix('prep'),ia=Math.max(ix('answer'),ix('time')),ik=Math.max(ix('key'),ix('point'));
+   for(const l of lines.slice(1)){const c=splitCSV(l);items.push({text:c[iq]||'',cat:ic>=0?c[ic]:'',prep:ip>=0?+c[ip]||0:0,ans:ia>=0&&ia!==iq?+c[ia]||0:0,kw:ik>=0?toArr(c[ik]):[]})}}
+  else for(let l of lines){l=l.replace(/^(q(uestion)?\s*\d+\s*[:.)-]|\d+\s*[.)]|[-*•])\s*/i,'');const p=l.split('|').map(s=>s.trim());
+   if(p.length==1){items.push({text:p[0]});continue}
+   const firstIsCat=normCat(p[0])&&p[0].length<=25&&(p[1]||'').length>p[0].length;
+   if(firstIsCat)items.push({cat:p[0],text:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4])});
+   else items.push({text:p[0],cat:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4])});}}
+ return items.filter(i=>i.text&&i.text.length>3).map((i,n)=>({id:n+1,text:String(i.text).trim(),cat:normCat(i.cat)||detectCat(i.text),prep:i.prep||0,ans:i.ans||0,kw:i.kw||[]}));
+}
+
+/* ---------- state ---------- */
+const DEF={count:16,order:'cover',prep:30,ans:0,mode:'strict',voice:'',rate:0.95,read:1,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1};
+let settings=Object.assign({},DEF,store.get('settings.v3',{}));
+let modText=store.get('moduleText.v3',SAMPLE);
+let QUESTIONS=[];try{QUESTIONS=parseModule(modText)}catch(e){QUESTIONS=parseModule(SAMPLE)}
+let profile=Object.assign({uni:'York St John University'},store.get('profile',{}));
+let history=store.get('history',[]);
+const CAP={sample:null,tts:null,dictation:null};
+let stream=null,camOn=false,face=null,pose=null,visionState='idle',calib=null;
+const S={phase:'setup',qs:[],i:0,answers:[],cur:null,tick:null,token:0,endAt:0,dur:1,lastReport:null};
+let dictTarget=null;
+
+/* ---------- routing ---------- */
+const VIEWS=['interview','live','module','profile','results','guide'];
+function route(){const h=(location.hash||'#interview').slice(1);const v=VIEWS.includes(h)?h:'interview';
+ const sw=$('#stageWrap'),dest=v=='live'?$('#liveCam'):v=='interview'?$('#stageHome'):null;if(dest&&sw.parentNode!==dest){dest.appendChild(sw);if(camOn)video.play().catch(()=>{})}
+ for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
+ document.querySelectorAll('.tabs a').forEach(a=>a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v=='results')renderReport(S.lastReport||history[0]||null);}
+addEventListener('hashchange',route);
+
+/* ---------- module view ---------- */
+function renderModule(){
+ $('#modCount').textContent=QUESTIONS.length+' questions loaded';
+ const counts={};QUESTIONS.forEach(q=>counts[q.cat]=(counts[q.cat]||0)+1);
+ $('#modTable').innerHTML='<thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Prep</th><th>Answer</th><th>Key points</th></tr></thead><tbody>'+
+  QUESTIONS.map(q=>`<tr><td class="n">${q.id}</td><td>${esc(CATS[q.cat].short)}</td><td>${esc(q.text)}</td><td class="n">${q.prep||settings.prep}s</td><td class="n">${ansFor(q)}s</td><td>${esc(q.kw.join(', '))}</td></tr>`).join('')+'</tbody>';
+ const n=settings.count>0?Math.min(settings.count,QUESTIONS.length):QUESTIONS.length;
+ const missing=CORE.filter(c=>!counts[c]).map(c=>CATS[c].short);
+ const em=estMin(n),ck=+settings.idcheck?2:0;$('#sessInfo').textContent=`${ck?'2 checks + ':''}${n} questions (${n+ck} prompts), about ${em[0]}–${em[1]} minutes · ${settings.prep}s to read each question · answers ${settings.ans>0?'up to '+settings.ans+'s':'30s to 1m45 by topic'} · ${settings.mode=='strict'?'one take per question':'redo allowed'}${missing.length?' · no '+missing.join(', ')+' questions loaded':''}${DOCF?' · answers cross-checked with your SOP/CV':''}`;
+}
+function applyModule(text,src){
+ let q;try{q=parseModule(text)}catch(e){$('#modMsg').textContent='Could not read that: '+e.message;return}
+ if(!q.length){$('#modMsg').textContent='No questions found. Put one question per line.';return}
+ QUESTIONS=q;modText=text;store.set('moduleText.v3',text);$('#modText').value=text;
+ $('#modMsg').textContent=`Loaded ${q.length} questions${src?' from '+src:''}.`;renderModule();
+}
+$('#modApply').onclick=()=>applyModule($('#modText').value);
+$('#modSample').onclick=()=>applyModule(SAMPLE,'the YSJU question bank');
+$('#modFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyModule(String(r.result),f.name);r.readAsText(f);e.target.value=''};
+function bindSettings(){
+ const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi'};
+ for(const [id,k] of Object.entries(map)){const el=$('#'+id);el.value=String(settings[k]);
+  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v3',settings);renderModule()}}}
+
+/* ---------- profile ---------- */
+function bindProfile(){const f=$('#pf');for(const el of f.elements){if(!el.name)continue;el.value=profile[el.name]??'';el.oninput=()=>{profile[el.name]=el.value;store.set('profile',profile)}}f.onsubmit=e=>e.preventDefault()}
+
+/* ---------- voices ---------- */
+let voices=[];
+function loadVoices(){if(!('speechSynthesis' in window))return;voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ voices.sort((a,b)=>(/en-GB/i.test(b.lang)-/en-GB/i.test(a.lang))||a.name.localeCompare(b.name));
+ const sel=$('#sVoice');sel.innerHTML='<option value="">Best British voice available</option>'+voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=settings.voice||'';}
+function pickVoice(){return voices.find(v=>v.name==settings.voice)||voices.find(v=>/en-GB/i.test(v.lang)&&/natural|online|google/i.test(v.name))||voices.find(v=>/en-GB/i.test(v.lang))||voices[0]}
+function speak(text,force){return new Promise(res=>{
+ if(!force&&!+settings.read)return res();
+ if('speechSynthesis' in window&&voices.length){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=+settings.rate||0.95;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*95/u.rate);speechSynthesis.speak(u)}catch(e){res()}}
+ else if(CAP.tts){CAP.tts.speak(text,{rate:+settings.rate||0.95,language:'en'}).then(res,res)}else res();})}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}try{CAP.tts&&CAP.tts.stop()}catch(e){}}
+
+/* ---------- camera, microphone, vision ---------- */
+const video=$('#cam'),ov=$('#ov'),octx=ov.getContext('2d');
+let ac=null,an=null,abuf=null,floor=-60,micHeard=false,micLvl=0,lastSt=null,lastPose=null,light={L:null,F:null,ok:null,backlit:false};
+const lc=document.createElement('canvas');lc.width=64;lc.height=48;const lctx=lc.getContext('2d',{willReadFrequently:true});
+
+async function startCamera(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camBlocked('This browser or view cannot use the camera.');return false}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e2){camBlocked(e2&&e2.name=='NotAllowedError'?'Camera or microphone permission was refused, or this view blocks it.':'No camera or microphone could be opened ('+(e2&&e2.name||'error')+').');return false}}
+ video.srcObject=stream;try{await video.play()}catch(e){}
+ camOn=true;$('#camPh').hidden=true;setupAudio();loadVision();requestAnimationFrame(loop);return true;
+}
+function camBlocked(msg){
+ $('#phText').innerHTML='<b>Camera unavailable.</b><br>'+esc(msg);
+ const n=$('#envNote');n.hidden=false;
+ n.textContent=window.claude&&typeof window.claude.use=='function'
+  ?'Camera and microphone are blocked inside this Claude page. To practise on camera, open the downloaded app file in Chrome or Edge. You can still practise here without the camera and get AI examiner marking.'
+  :msg+' You can still practise without the camera; camera marks will be left out.';
+ $('#btnBegin').disabled=false;$('#btnBegin').textContent='Begin without camera';renderChecklist();
+}
+function setupAudio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);abuf=new Float32Array(an.fftSize);setInterval(audioTick,100)}catch(e){}}
+function audioTick(){
+ if(!an)return;an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];
+ const db=20*Math.log10(Math.sqrt(s/abuf.length)+1e-9);
+ floor=db<floor?floor*0.7+db*0.3:Math.min(floor+0.05,-30);
+ const speaking=db>Math.max(floor+12,-55);if(speaking&&S.phase=='setup')micHeard=true;
+ micLvl=clamp((db+65)/50);
+ const a=S.cur;if(a&&S.phase=='answer'){const u=a.au,t=performance.now()-a.t0;u.n++;
+  if(speaking){u.voiced+=100;u.lvl+=db;u.lvlN++;if(u.first==null)u.first=t;else{if(u.run>=2500)u.longP++;u.maxSil=Math.max(u.maxSil,u.run)}u.run=0;u.last=t}else u.run+=100;}
+}
+async function makeLm(cls,fs,opts){try{return await cls.createFromOptions(fs,Object.assign({},opts,{baseOptions:Object.assign({},opts.baseOptions,{delegate:'GPU'})}))}catch(e){return await cls.createFromOptions(fs,Object.assign({},opts,{baseOptions:Object.assign({},opts.baseOptions,{delegate:'CPU'})}))}}
+async function loadVision(){
+ if(visionState!='idle')return;visionState='loading';hint('Loading the face and posture checker…');
+ const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+ try{const v=await import(V+'/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks(V+'/wasm');
+  face=await makeLm(v.FaceLandmarker,fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:3,outputFaceBlendshapes:true});
+  try{pose=await makeLm(v.PoseLandmarker,fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1})}catch(e){pose=null}
+  visionState='ready';hint('');
+ }catch(e){visionState='failed';hint('The face and posture checker could not load (are you online?). The interview still works; camera marks will be limited.',8000)}
+ $('#btnBegin').disabled=false;renderChecklist();
+}
+let hintT=null;function hint(t,ms){const h=$('#hint');clearTimeout(hintT);if(!t){h.hidden=true;return}h.textContent=t;h.hidden=false;if(ms)hintT=setTimeout(()=>h.hidden=true,ms)}
+
+let lastRun=0,lastVT=-1,poseTick=0,lastUi=0,lastLight=0,prevC=null;
+function loop(now){
+ if(!camOn)return;
+ if(video.readyState>=2&&now-lastRun>=90&&video.currentTime!==lastVT){const dt=lastRun?now-lastRun:90;lastRun=now;lastVT=video.currentTime;
+  if(ov.width!==video.videoWidth){ov.width=video.videoWidth||640;ov.height=video.videoHeight||480}
+  let fr=null,pr=null;try{if(face)fr=face.detectForVideo(video,now)}catch(e){}
+  try{if(pose&&(poseTick++%3==0))pr=pose.detectForVideo(video,now)}catch(e){}
+  if(now-lastLight>400){measureLight();lastLight=now}
+  const st=analyse(fr,pr);lastSt=st;if(calibBuf&&st.face)calibBuf.push(st);
+  accumulate(st,dt);
+  if(now-lastUi>220){lastUi=now;drawOverlay(st);renderChips(st);if(S.phase=='setup')renderChecklist()}}
+ $('#micBar').style.width=(micLvl*100)+'%';$('#micTxt').textContent=an?(micLvl>0.45?'good':micLvl>0.2?'low':'quiet'):'off';
+ requestAnimationFrame(loop);
+}
+function measureLight(){try{lctx.drawImage(video,0,0,64,48);const d=lctx.getImageData(0,0,64,48).data;let s=0;for(let i=0;i<d.length;i+=4)s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];const L=s/(d.length/4);let F=null;
+ if(lastSt&&lastSt.box){const b=lastSt.box,x0=Math.floor(b[0]*64),y0=Math.floor(b[1]*48),x1=Math.ceil(b[2]*64),y1=Math.ceil(b[3]*48);let fs=0,fn=0;for(let y=Math.max(0,y0);y<Math.min(48,y1);y++)for(let x=Math.max(0,x0);x<Math.min(64,x1);x++){const i=(y*64+x)*4;fs+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];fn++}if(fn)F=fs/fn}
+ const v=F??L;light={L,F,backlit:F!=null&&L>90&&F<L*0.72,ok:v>=65&&v<=215&&!(F!=null&&L>90&&F<L*0.72)}}catch(e){}}
+function bsMap(c){const m={};(c||[]).forEach(x=>m[x.categoryName]=x.score);return m}
+function analyse(fr,pr){
+ const W=video.videoWidth||640,H=video.videoHeight||480;
+ const st={faces:0,face:false,known:!!face};
+ if(fr&&fr.faceLandmarks&&fr.faceLandmarks.length){
+  st.faces=fr.faceLandmarks.length;let bi=0,bw=0;
+  fr.faceLandmarks.forEach((lm,i)=>{let a=1,b=0;for(const p of lm){if(p.x<a)a=p.x;if(p.x>b)b=p.x}if(b-a>bw){bw=b-a;bi=i}});
+  const lm=fr.faceLandmarks[bi];let x0=1,y0=1,x1=0,y1=0;for(const p of lm){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}
+  st.face=true;st.box=[x0,y0,x1,y1];st.cx=(x0+x1)/2;st.cy=(y0+y1)/2;st.w=x1-x0;st.mx=1-st.cx;
+  st.centred=Math.abs(st.mx-0.5)<0.14&&st.cy>0.24&&st.cy<0.62;
+  st.dist=st.w<0.2?'far':st.w>0.52?'near':'ok';
+  const P=i=>({x:lm[i].x*W,y:lm[i].y*H}),nose=P(1),lc=P(234),rc=P(454),top=P(10),chin=P(152);
+  const fw=Math.hypot(rc.x-lc.x,rc.y-lc.y)||1,fh=Math.hypot(chin.x-top.x,chin.y-top.y)||1;
+  st.yaw=(nose.x-(lc.x+rc.x)/2)/fw;st.pitch=(nose.y-(top.y+chin.y)/2)/fh;
+  const b=bsMap(fr.faceBlendshapes&&fr.faceBlendshapes[bi]&&fr.faceBlendshapes[bi].categories);const g=k=>b[k]||0;
+  st.gDown=(g('eyeLookDownLeft')+g('eyeLookDownRight'))/2;st.gUp=(g('eyeLookUpLeft')+g('eyeLookUpRight'))/2;
+  st.gSide=Math.max((g('eyeLookOutLeft')+g('eyeLookInRight'))/2,(g('eyeLookInLeft')+g('eyeLookOutRight'))/2);
+  st.blink=(g('eyeBlinkLeft')+g('eyeBlinkRight'))/2>0.5;st.smile=(g('mouthSmileLeft')+g('mouthSmileRight'))/2>0.35;
+  const c=calib||{yaw:0,pitch:0.03,gDown:0.25,gSide:0.12,gUp:0.05};
+  const dy=st.yaw-c.yaw,dp=st.pitch-c.pitch;
+  st.down=!st.blink&&(st.gDown-c.gDown>0.28||dp>0.08);st.side=Math.abs(dy)>0.15||st.gSide-c.gSide>0.32;st.up=!st.down&&(st.gUp-c.gUp>0.35||dp<-0.1);
+  st.looking=st.blink?(lastSt?lastSt.looking:true):!(st.down||st.side||st.up);
+ }
+ if(pr&&pr.landmarks&&pr.landmarks[0]){const L=pr.landmarks[0],ls=L[11],rs=L[12],n=L[0];const p={};
+  p.shoulders=(ls.visibility??1)>0.5&&(rs.visibility??1)>0.5&&ls.y<0.99&&rs.y<0.99;
+  if(p.shoulders){let ang=Math.atan2((ls.y-rs.y)*H,(ls.x-rs.x)*W)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;p.tilt=ang;p.level=Math.abs(ang)<7;
+   const sw=Math.hypot((ls.x-rs.x)*W,(ls.y-rs.y)*H)||1;p.neck=((ls.y+rs.y)/2-n.y)*H/sw;p.slouch=calib&&calib.neck?p.neck<calib.neck*0.78:p.neck<0.3;p.sy=(ls.y+rs.y)/2}
+  lastPose=p}
+ else if(pr)lastPose={shoulders:false};
+ if(pose&&lastPose){st.poseKnown=true;Object.assign(st,{shoulders:lastPose.shoulders,level:lastPose.level,slouch:lastPose.slouch,neck:lastPose.neck,sy:lastPose.sy});st.postureOk=!!(lastPose.shoulders&&lastPose.level&&!lastPose.slouch)}
+ return st;
+}
+function accumulate(st,dt){
+ const a=S.cur;if(!a||S.phase!='answer')return;
+ if(a.kind){if(a.kind=='id'){if(st.faces>=2&&st.face){a.idSeen++;if(!a.shot)a.shot=snapshot()}else if(!a.shotLate&&performance.now()-a.t0>8000)a.shotLate=snapshot()}return}
+ const v=a.vis;v.n++;if(st.faces>1)v.multi++;
+ if(st.face){v.face++;if(st.centred)v.centred++;if(st.dist=='ok')v.dist++;if(st.looking)v.look++;if(st.down)v.down++;if(st.smile)v.smile++;
+  if(st.side){v.sideRun+=dt;if(v.sideRun>=900&&!v.sideHit){v.sideEv++;v.sideHit=true}}else{v.sideRun=0;v.sideHit=false}
+  if(prevC)v.move+=Math.hypot(st.cx-prevC[0],st.cy-prevC[1]);prevC=[st.cx,st.cy];}
+ if(st.poseKnown){v.pn++;if(st.postureOk)v.pok++}
+ if(light.ok!=null){v.ln++;if(light.ok)v.lok++}
+}
+function drawOverlay(st){
+ const W=ov.width,H=ov.height;octx.clearRect(0,0,W,H);
+ const good=st.face&&st.centred&&st.dist=='ok';
+ octx.lineWidth=Math.max(2,W/220);octx.strokeStyle=good?'rgba(98,211,174,.9)':'rgba(242,185,80,.9)';octx.setLineDash(S.phase=='answer'?[6,10]:[]);
+ octx.globalAlpha=S.phase=='answer'?0.45:1;
+ octx.beginPath();octx.ellipse(W/2,H*0.42,W*0.17,H*0.3,0,0,Math.PI*2);octx.stroke();
+ octx.beginPath();octx.moveTo(W*0.18,H*0.97);octx.quadraticCurveTo(W*0.2,H*0.76,W*0.5,H*0.74);octx.quadraticCurveTo(W*0.8,H*0.76,W*0.82,H*0.97);octx.stroke();
+ octx.globalAlpha=1;octx.setLineDash([]);
+}
+const CHIP_LABELS=[['face','Face'],['people','People'],['centre','Position'],['dist','Distance'],['eyes','Eyes'],['posture','Posture'],['light','Light']];
+function chipStates(st){
+ const s={};if(!camOn||!st){CHIP_LABELS.forEach(([k])=>s[k]=['off','–']);return s}
+ if(!st.known){CHIP_LABELS.forEach(([k])=>s[k]=['off',visionState=='loading'?'loading':'n/a']);s.light=light.ok==null?['off','–']:light.ok?['ok','Good']:['warn',light.backlit?'Backlit':'Adjust'];return s}
+ s.face=st.face?['ok','Found']:['bad','Not found'];
+ s.people=S.cur&&S.cur.kind=='id'&&st.faces==2?['ok','You + passport']:st.faces>1?['bad',st.faces+' faces']:['ok','Only you'];
+ s.centre=!st.face?['off','–']:st.centred?['ok','Centred']:st.mx>0.64?['warn','Move left']:st.mx<0.36?['warn','Move right']:st.cy<=0.24?['warn','Too high']:['warn','Raise camera'];
+ s.dist=!st.face?['off','–']:st.dist=='ok'?['ok','Good']:st.dist=='far'?['warn','Move closer']:['warn','Move back'];
+ s.eyes=!st.face?['off','–']:st.looking?['ok','On screen']:st.down?['warn','Looking down']:st.side?['warn','Looking away']:['warn','Looking up'];
+ s.posture=!st.poseKnown?['off',pose?'–':'n/a']:!st.shoulders?['warn','Show shoulders']:!st.level?['warn','Shoulders tilted']:st.slouch?['warn','Sit up']:['ok','Upright'];
+ const lv=light.F??light.L;s.light=light.ok==null?['off','–']:light.ok?['ok','Good']:light.backlit?['warn','Backlit']:lv<65?['bad','Too dark']:['warn','Too bright'];
+ return s;
+}
+function renderChips(st){const s=chipStates(st);$('#chips').innerHTML=CHIP_LABELS.map(([k,l])=>`<span class="chip" data-s="${s[k][0]}"><b>${l}</b> ${esc(s[k][1])}</span>`).join('');
+ if(S.phase=='setup'&&camOn&&visionState=='ready'){const bad=CHIP_LABELS.map(([k])=>s[k]).find(x=>x[0]=='bad'||x[0]=='warn');hint(bad?bad[1]:'Looking good. You are ready to begin.')}}
+function renderChecklist(){
+ const st=lastSt,s=chipStates(st);const it=[];
+ it.push([camOn?'ok':(stream===null&&!$('#envNote').hidden?'bad':''),'Camera on',camOn?'':'Allow access when asked']);
+ it.push([micHeard?'ok':an?'warn':'','Microphone hears you',micHeard?'':an?'Say “hello, testing”':'']);
+ it.push([speechOk?'ok':speechErr?'bad':'','Speech turned into text',speechOk?'working':speechErr?'see the message below':'press Test speech']);
+ if(camOn&&visionState=='ready'){it.push([s.face[0],'Face in the oval',s.face[1]]);it.push([s.people[0],'Only you in frame',s.people[1]]);it.push([s.centre[0],'Centred, camera at eye level',s.centre[1]]);it.push([s.dist[0],'Head and shoulders distance',s.dist[1]]);
+  if(pose)it.push([s.posture[0],'Sitting upright, shoulders visible',s.posture[1]]);it.push([s.light[0],'Face well lit',s.light[1]]);}
+ else if(camOn&&visionState=='loading')it.push(['','Face and posture checks','loading the checker…']);
+ $('#checklist').innerHTML=it.map(([st2,t,d])=>`<li data-s="${st2||''}"><div>${esc(t)} ${d?`<span>${esc(d)}</span>`:''}</div></li>`).join('');
+}
+
+/* ---------- calibration ---------- */
+let calibBuf=null;
+const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+async function calibrate(){
+ if(!camOn||visionState!='ready')return;const c=$('#calib');c.hidden=false;hint('Sit naturally and look at the screen…');calibBuf=[];
+ for(const n of [3,2,1]){c.textContent=n;await sleep(900)}c.hidden=true;
+ const b=calibBuf;calibBuf=null;
+ if(b.length>=5){const m=k=>median(b.map(x=>x[k]).filter(v=>v!=null));calib={yaw:m('yaw'),pitch:m('pitch'),gDown:m('gDown'),gSide:m('gSide'),gUp:m('gUp'),neck:m('neck')}}
+ hint('');
+}
+
+/* ---------- speech to text ---------- */
+const SR_MSG={'not-allowed':"The browser blocked speech-to-text on this page. If the app was opened as a file from the computer, Chrome may not allow it there: open it from a web link instead, or allow the microphone using the icon in the address bar.",'service-not-allowed':'Speech-to-text is switched off in this browser (Brave and some privacy settings do this). Use Google Chrome or Microsoft Edge.','network':"The browser's speech service could not be reached. Check the internet connection and turn off any VPN or ad blocker.",'audio-capture':'No microphone was found. Plug one in, or check the sound settings.','language-not-supported':'British English speech recognition is not available in this browser.','not_granted':'Dictation was not allowed on this page.','dismissed':'The dictation prompt was closed. Press the button again and allow it.','unavailable':'Dictation is not available in this view.','no-api':'This browser has no speech-to-text. Use Google Chrome or Microsoft Edge on a laptop or desktop.'};
+let speechErr='',speechOk=false;
+function speechFail(code){if(!code||code=='no-speech'||code=='aborted')return;speechErr=code;const m=SR_MSG[code]||('Speech-to-text error: '+code+'.');if(L.on)$('#lNote').textContent=m;else if(S.phase=='answer')qnote(m);const t=$('#spTest');if(t&&S.spTest)t.textContent=m;renderChecklist()}
+function renderLive(a){const t=(a.finals.join(' ')+' '+a.partial).trim();if(t){speechOk=true;speechErr=''}const el=$(L.on?'#lLive':S.spTest===a?'#spTest':'#live');el.textContent=t;el.scrollTop=el.scrollHeight}
+function stamp(a){const n=performance.now();if(a.firstText==null)a.firstText=n;a.lastText=n}
+function showTyped(on){$('#typed').hidden=!on;$('#live').hidden=on}
+function startRecognition(a){
+ $('#live').textContent='';showTyped(false);
+ if(CAP.dictation){a.rk='dict';a.dictTurn=(a.dictTurn||0)+1;dictTarget=a;try{CAP.dictation.start().catch(e=>{a.rk='typed';if(!L.on)showTyped(true);speechFail(e&&e.code||'unavailable')})}catch(e){a.rk='typed';if(!L.on)showTyped(true);speechFail('unavailable')}return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){a.rk='typed';if(!L.on)showTyped(true);speechFail('no-api');return}
+ a.rk='web';let alive=true;const r=new SR();r.lang='en-GB';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+ r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],tx=(res[0].transcript||'').trim();if(!tx)continue;if(res.isFinal){a.finals.push(tx);if(res[0].confidence>0)a.confs.push(res[0].confidence);a.partial=''}else interim+=' '+tx}
+  if(interim)a.partial=interim.trim();stamp(a);if(S.cur===a)renderLive(a)};
+ r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){alive=false;a.rk='typed';if(S.cur===a&&!L.on)showTyped(true)}speechFail(e.error)};
+ r.onend=()=>{if(alive){try{r.start()}catch(err){}}};
+ a.stopRec=()=>{alive=false;try{r.stop()}catch(e){}};
+ try{r.start()}catch(e){a.rk='typed';showTyped(true)}
+}
+function stopRecognition(a){
+ if(a.rk=='dict'&&CAP.dictation){const turn=a.dictTurn;CAP.dictation.stop().catch(()=>{}).then(()=>{setTimeout(()=>{if(dictTarget===a&&a.dictTurn===turn)dictTarget=null},1200)})}
+ else if(a.stopRec)a.stopRec();
+ if(a.rk=='typed'){const t=$('#typed').value.trim();if(t){a.finals=[t];a.firstText=a.t0;a.lastText=performance.now()}}
+}
+
+function testSpeech(){
+ const out=$('#spTest');if(S.spTest)return;out.textContent='Listening for 6 seconds. Say: “Testing, one, two, three.”';speechErr='';
+ const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0}};S.spTest=t;
+ startRecognition(t);
+ setTimeout(()=>{stopRecognition(t);setTimeout(()=>{const heard=(t.finals.join(' ')+' '+t.partial).trim();S.spTest=null;
+  if(heard){speechOk=true;speechErr='';out.textContent=`Speech-to-text works (${t.rk=='dict'?'Claude dictation':'browser speech service'}). Heard: “${heard}”`}
+  else out.textContent=speechErr?(SR_MSG[speechErr]||'Speech-to-text error: '+speechErr):'Nothing was turned into text. Check that the right microphone is selected, speak a little louder, and make sure you are online.';
+  renderChecklist()},1000)},6000);
+}
+$('#btnSpTest').onclick=testSpeech;
+/* ---------- recording ---------- */
+function startRecording(a){if(!stream||!window.MediaRecorder)return;try{
+ const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+ const chunks=[];const mr=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:900000}:undefined);
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=()=>{if(chunks.length&&!a.discard){a.video=URL.createObjectURL(new Blob(chunks,{type:(mt||'video/webm').split(';')[0]}));a.vext=mt.includes('mp4')?'mp4':'webm'}};
+ mr.start(1000);a.mr=mr}catch(e){}}
+function stopRecording(a){try{if(a.mr&&a.mr.state!='inactive')a.mr.stop()}catch(e){}}
+
+/* ---------- interview flow ---------- */
+const MIX={course:3,university:3,uk:3,career:3,finance:3,living:2.5,visa:2,general:2,background:1.5},MIX_ORDER=['finance','course','university','uk','career','living','visa','general','background'];
+function pickQuestions(cnt){
+ const C=cnt??settings.count;
+ const pool=[...QUESTIONS],dq=shuffle(docQuestions());
+ if(!(C>0))return[...pool,...dq.slice(0,3)];
+ const n=Math.min(C,pool.length+dq.length),nd=Math.min(dq.length,n>=20?3:n>=10?2:1),m=Math.min(n-nd,pool.length);
+ if(settings.order=='seq')return[...pool.slice(0,m),...dq.slice(0,nd)];
+ const by={};shuffle(pool).forEach(q=>(by[q.cat]=by[q.cat]||[]).push(q));
+ const cats=[...MIX_ORDER.filter(c=>by[c]),...Object.keys(by).filter(c=>!MIX_ORDER.includes(c))],w=c=>MIX[c]||1,W=cats.reduce((t,c)=>t+w(c),0),q={};
+ cats.forEach(c=>q[c]=Math.min(by[c].length,Math.max(1,Math.floor(m*w(c)/W))));
+ const tot=()=>cats.reduce((t,c)=>t+q[c],0);let g=0;
+ while(tot()<m&&g++<2000){const c=cats[(g-1)%cats.length];if(q[c]<by[c].length)q[c]++}
+ while(tot()>m&&g++<4000){const c=[...cats].sort((a,b)=>w(a)-w(b)||cats.indexOf(b)-cats.indexOf(a)).find(c=>q[c]>0);q[c]--}
+ const pick=cats.flatMap(c=>by[c].slice(0,q[c]));pick.push(...dq.slice(0,nd));
+ return pick.sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
+}
+const secs=x=>x<120?x+' seconds':Math.round(x/6)/10+' minutes';
+const ANS_BY_CAT={course:105,university:105,finance:105,uk:90,career:90,living:75,background:60,visa:60,general:45};
+function ansFor(q){if(q.ans)return q.ans;if(settings.ans>0)return settings.ans;let t=ANS_BY_CAT[q.cat]||75;if((String(q.text).match(/\?/g)||[]).length>=2)t=Math.min(180,t+60);return t}
+const estMin=(n,qs)=>{const qq=(qs||[]).filter(q=>!q.kind),avg=qq.length?qq.reduce((t,q)=>t+ansFor(q),0)/qq.length:settings.ans>0?settings.ans:88,ck=+settings.idcheck?110:0;
+ return[Math.round((n*(settings.prep+avg*0.6+6)+ck)/60),Math.round((n*(settings.prep+avg*0.9+6)+ck)/60)]};
+function checkSteps(){const nm=String(profile.name||'').trim(),uni=profile.uni||'the university',out=[];
+ out.push({kind:'audio',cat:'check',label:'Audio check',text:'Audio check. When recording starts, read this sentence aloud.',read:nm?`My name is ${nm} and I am ready to begin my interview.`:`I am ready to begin my interview with ${uni}.`,prep:10,ans:20});
+ if(camOn)out.push({kind:'id',cat:'check',label:'Identity check',text:'Identity check. Hold the photo page of your passport next to your face, facing the camera, and read this declaration aloud.',read:`I confirm that I am ${nm||'the person named in this passport'}, that I am answering these questions myself without any help or notes, and that everything I say is true.`,prep:15,ans:40});
+ return out.map((q,i)=>Object.assign({id:'c'+(i+1),kw:[],src:''},q));}
+function newAnswer(q){return{qid:q.id,q:q.text,cat:q.cat,kw:q.kw,src:q.src||'',kind:q.kind||'',read:q.read||'',idSeen:0,shot:null,shotLate:null,limit:ansFor(q),finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',
+ au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0},
+ vis:{n:0,face:0,multi:0,centred:0,dist:0,look:0,down:0,smile:0,sideRun:0,sideHit:false,sideEv:0,move:0,pn:0,pok:0,ln:0,lok:0},video:null,t0:0,t1:0}}
+function qnote(t){$('#qnote').textContent=t||''}
+function show(p){for(const id of ['pSetup','pQ','pDone'])$('#'+id).hidden=id!==p}
+function drawTimer(left,total,label,color){$('#tLab').textContent=label;$('#tTime').textContent=fmt(left);const r=$('#ring');r.style.stroke=color;r.setAttribute('stroke-dashoffset',String(226.2*(1-clamp(left/total))));}
+function runTimer(secs,label,color,onDone){clearInterval(S.tick);const dur=Math.max(secs,0.01),endAt=performance.now()+secs*1000;let id=0,fired=false;
+ const step=()=>{if(fired)return;const left=(endAt-performance.now())/1000;drawTimer(left,dur,label,color);
+  if(S.start)$('#clock').textContent=`Interview time ${fmt((performance.now()-S.start)/1000)} · about ${S.est} minutes in total`;
+  if(S.phase=='answer'&&S.cur){$('#recT').textContent=fmt((performance.now()-S.cur.t0)/1000-0.5)}
+  if(left<=0){fired=true;clearInterval(id);onDone&&onDone()}};id=S.tick=setInterval(step,200);step()}
+function snapshot(){try{const c=document.createElement('canvas'),w=video.videoWidth||640,h=video.videoHeight||480,k=Math.min(1,640/w);c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(video,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}catch(e){return null}}
+function renderDots(){$('#dots').innerHTML=S.qs.map((q,i)=>`<i class="${i<S.i?'d':i==S.i?'c':''}"></i>`).join('')}
+
+async function begin(){
+ if(!QUESTIONS.length){location.hash='#module';return}
+ $('#btnBegin').disabled=true;$('#btnCam').disabled=true;S.idShot=null;
+ if(camOn)await calibrate();
+ const qs=pickQuestions(),nq=qs.length;S.qs=[...(+settings.idcheck?checkSteps():[]),...qs];
+ S.i=0;S.answers=[];S.videos=[];S.start=performance.now();const em=estMin(nq,qs);S.est=Math.round((em[0]+em[1])/2);show('pQ');
+ S.phase='intro';const tk=++S.token;
+ $('#qn').textContent='–';$('#qt').textContent=S.qs.length;$('#qcat').textContent='Welcome';$('#qtext').textContent='Welcome to your practice interview.';$('#qread').hidden=true;renderDots();
+ $('#btnAnswer').hidden=true;$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;drawTimer(0,1,'Listen','var(--brand)');
+ const ck=S.qs.length-nq;
+ await speak(`Welcome to your practice pre-CAS interview. There are ${S.qs.length} steps: ${ck?(ck==2?'an audio check and an identity check, then ':'an audio check, then '):''}${nq} questions. Each question is shown on screen for ${secs(settings.prep)} before recording starts. ${settings.ans>0?'You then have up to '+secs(settings.ans)+' to answer.':'Answer times depend on the question, from 30 seconds to about 2 minutes, and the timer is on screen.'} You get one take for each answer. Look at the screen and speak naturally.`);
+ if(tk!==S.token)return;askQuestion();
+}
+async function askQuestion(){
+ const q=S.qs[S.i];S.phase='prep';const tk=++S.token;show('pQ');
+ $('#qn').textContent=S.i+1;$('#qt').textContent=S.qs.length;$('#qcat').textContent=q.label||CATS[q.cat].short+(q.src?' · about your '+q.src:'');$('#qtext').textContent=q.text;$('#qread').hidden=!q.read;$('#qread').textContent=q.read?'“'+q.read+'”':'';renderDots();
+ $('#btnAnswer').hidden=false;$('#btnAnswer').textContent='Start answering now';$('#btnAnswer').classList.remove('rec');$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;
+ $('#live').textContent='';$('#typed').value='';showTyped(false);qnote('');$('#recBadge').hidden=true;
+ drawTimer(q.prep||settings.prep,1,'Reading the question','var(--brand)');
+ await speak(q.text);if(tk!==S.token||S.phase!='prep')return;
+ const prep=q.prep||settings.prep;
+ runTimer(prep,'Preparation time','var(--brand)',()=>{if(S.phase!='prep'||tk!==S.token)return;
+  if(CAP.dictation){S.phase='wait';drawTimer(0,1,'Time to answer: press Start','var(--rec)');$('#btnAnswer').textContent='Start answering';$('#btnAnswer').classList.add('rec');qnote('In this view the microphone starts when you press the button.')}
+  else startAnswer()});
+}
+function startAnswer(){
+ if(S.phase!='prep'&&S.phase!='wait')return;stopSpeak();clearInterval(S.tick);S.token++;S.phase='answer';
+ const q=S.qs[S.i];const a=newAnswer(q);S.cur=a;a.t0=performance.now();prevC=null;
+ startRecognition(a);startRecording(a);
+ $('#btnAnswer').hidden=true;$('#btnFinish').hidden=false;$('#btnFinish').disabled=true;setTimeout(()=>{if(S.cur===a)$('#btnFinish').disabled=false},4000);
+ $('#btnRedo').hidden=settings.mode!='practice';$('#recBadge').hidden=!stream;qnote('');
+ runTimer(a.limit,'Answering','var(--rec)',()=>endAnswer('time'));
+}
+function endAnswer(reason){
+ if(S.phase!='answer')return;const a=S.cur;S.phase='between';clearInterval(S.tick);S.token++;
+ a.t1=performance.now();a.timedOut=reason=='time';stopRecognition(a);stopRecording(a);
+ S.answers[S.i]=a;S.cur=null;$('#recBadge').hidden=true;$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;
+ drawTimer(0,1,reason=='time'?'Time is up. Answer saved':'Answer saved','var(--brand)');
+ setTimeout(()=>{if(S.phase!='between')return;S.i++;if(S.i<S.qs.length)askQuestion();else finish()},1400);
+}
+function redo(){if(S.phase!='answer')return;const a=S.cur;a.discard=true;S.phase='prep';S.token++;clearInterval(S.tick);if(a.stopRec)a.stopRec();if(a.rk=='dict'&&CAP.dictation)CAP.dictation.stop().catch(()=>{});stopRecording(a);S.cur=null;$('#recBadge').hidden=true;askQuestion()}
+async function finish(){
+ S.phase='scoring';S.token++;clearInterval(S.tick);stopSpeak();show('pDone');
+ await sleep(1800);
+ const ans=S.answers.filter(Boolean);
+ for(const a of ans){if(a.partial&&!a.finals.join(' ').endsWith(a.partial)){a.finals.push(a.partial);a.partial=''}}
+ const idA=ans.find(a=>a.kind=='id');S.idShot=idA?(idA.shot||idA.shotLate):null;
+ const rep=buildReport(ans);S.videos=ans.filter(a=>!a.kind).map(a=>a.video?{url:a.video,ext:a.vext}:null);rep.live=true;S.lastReport=rep;
+ const saved=JSON.parse(JSON.stringify(rep));delete saved.live;history.unshift(saved);history=history.slice(0,20);store.set('history',history);
+ S.phase='setup';show('pSetup');$('#btnBegin').disabled=false;$('#btnBegin').textContent=camOn?'Calibrate & begin interview':'Begin without camera';$('#btnCam').disabled=camOn;
+ location.hash='#results';route();
+}
+async function endEarly(){if(S.phase=='answer')endAnswer('stop');S.phase='scoring';S.token++;clearInterval(S.tick);stopSpeak();
+ if(S.answers.filter(Boolean).length)finish();else{S.phase='setup';show('pSetup');$('#btnBegin').disabled=false;$('#btnCam').disabled=camOn}}
+
+$('#btnCam').onclick=async()=>{$('#btnCam').disabled=true;const ok=await startCamera();if(!ok)$('#btnCam').disabled=false;else{$('#btnCam').textContent='Camera on';$('#btnBegin').textContent='Calibrate & begin interview';$('#btnBegin').disabled=visionState=='loading';renderChecklist()}};
+$('#btnBegin').onclick=begin;
+$('#btnAnswer').onclick=startAnswer;
+$('#btnFinish').onclick=()=>endAnswer('stop');
+$('#btnRedo').onclick=redo;
+$('#btnEnd').onclick=endEarly;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.code=='Space'&&(S.phase=='prep'||S.phase=='wait')){e.preventDefault();startAnswer()}});
+
+/* ---------- SOP and CV cross-check ---------- */
+let docs=Object.assign({sop:'',cv:'',sopName:'',cvName:'',aiqs:[]},store.get('docs',{}));
+let DOCF=null,DOCSH=new Set();
+const LIBS={pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',pdfw:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',docx:'https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js'};
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the file reader. Check the internet connection, or paste the text instead.'));document.head.appendChild(s)});
+async function fileText(f){
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext=='pdf'){if(!window.pdfjsLib)await loadScript(LIBS.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIBS.pdfw;
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let line='',prev=null;const ls=[];
+   for(const it of tc.items){if(typeof it.str!='string')continue;const x=it.transform[4],y=it.transform[5];
+    if(prev){if(Math.abs(y-prev.y)>2){ls.push(line);line=''}else if(x-(prev.x+prev.w)>prev.h*0.15&&!line.endsWith(' ')&&!it.str.startsWith(' '))line+=' '}
+    line+=it.str;prev={x,y,w:it.width||0,h:Math.abs(it.transform[3])||10};if(it.hasEOL){ls.push(line);line='';prev=null}}
+   ls.push(line);out.push(ls.join('\n'))}
+  return out.join('\n')}
+ if(ext=='docx'){if(!window.mammoth)await loadScript(LIBS.docx);return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(ext=='doc')throw new Error("Old .doc files can't be read. Save it as .docx or PDF, or paste the text.");
+ return await f.text();
+}
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const STOPN=/^(Why|What|How|When|Where|Who|My|Our|Your|The|This|That|These|Those|In|At|As|On|For|With|From|To|By|After|Before|During|Thank|Dear|Statement|Introduction|Conclusion|Academic|Background|Professional|Career|Personal|Contact|Education|Experience|Work|Employment|Training|Skills|Languages|Certifications?|Projects?|Achievements|Interests|Hobbies|Curriculum|References?|Declaration|Objective|Summary|Profile|Name|Email|Phone|Mobile|Address|Date|Page)\b/;
+const STOPA=new Set('CV SOP THE AND FOR PDF UK USA GPA CGPA NGO INGO MSC BSC MBA PHD IELTS PTE TOEFL CAS EDUCATION EXPERIENCE SKILLS REFERENCES PROFILE SUMMARY CONTACT OBJECTIVE CURRICULUM VITAE PROJECTS LANGUAGES CERTIFICATIONS TRAINING ACHIEVEMENTS INTERESTS DECLARATION PERSONAL DETAILS STATEMENT PURPOSE WORK EMPLOYMENT QUALIFICATIONS'.split(' '));
+const toNum=x=>isNaN(+x)?NUMW[x]:+x;
+function facts(text){
+ const t=String(text||''),lo=t.toLowerCase().replace(/[-–—]/g,' ');
+ const years=[...new Set(t.match(/\b(19[5-9]\d|20[0-4]\d)\b/g)||[])];
+ const gpa=new Set();for(const m of lo.matchAll(/\b(?:c?gpa|grade point average)\b[^0-9]{0,20}(\d\.\d{1,2})/g))gpa.add(+m[1]);for(const m of lo.matchAll(/\b(\d\.\d{1,2})\s*c?gpa\b/g))gpa.add(+m[1]);
+ const N='(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)',exp=new Set();
+ for(const m of lo.matchAll(new RegExp('\\b'+N+'\\s*\\+?\\s*(?:years?|yrs?)\\b(?:\\s+\\w+){0,2}?\\s+(?:of\\s+)?(?:\\w+\\s+)?(?:experience|working|work)\\b','g')))exp.add(toNum(m[1]));
+ for(const m of lo.matchAll(new RegExp('\\b(?:worked|working|experience)\\b(?:\\s+\\w+){0,4}?\\s+(?:for\\s+)?'+N+'\\s+(?:years?|yrs?)\\b','g')))exp.add(toNum(m[1]));
+ const money=[...new Set([...t.matchAll(/(?:£|\bgbp\s?)\s?(\d{1,3}(?:,\d{3})+|\d{3,})/gi)].map(m=>+m[1].replace(/,/g,'')))];
+ const body=t.split('\n').filter(l=>{const x=l.trim();return!(x&&x===x.toUpperCase()&&/[A-Z]{4}/.test(x)&&(x.split(/\s+/).length>1||x.length>=9))}).join('\n');
+ const acr=[...new Set((body.match(/\b[A-Z][A-Z&]{2,}\b/g)||[]).filter(a=>!STOPA.has(a)))];
+ const names=[...new Set((body.match(/\b[A-Z][a-z]+(?:[ \t]+(?:(?:of|and|for|the|in|&)[ \t]+)?[A-Z][a-z]+){1,5}/g)||[]).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>!STOPN.test(s)))].slice(0,40);
+ return{years,gpa:[...gpa],exp:[...exp].filter(x=>x>0&&x<40),money,acr,names};
+}
+function shingles(ws,k=5){const s=new Set();for(let i=0;i+k<=ws.length;i++)s.add(ws.slice(i,i+k).join(' '));return s}
+function docFacts(){const t=docs.sop+'\n'+docs.cv;DOCF=t.trim()?facts(t):null;DOCSH=t.trim()?shingles(words(t)):new Set()}
+function crossCheck(text,n,ws){
+ const D=DOCF,af=facts(text),o={match:[],conflicts:[],checks:[],recited:0},flat=n.replace(/[^a-z0-9]/g,'');
+ for(const a of D.acr)if(flat.includes(a.toLowerCase()))o.match.push(a);
+ for(const nm of D.names){const w=nm.toLowerCase().split(/\s+/).filter(x=>x.length>2&&!['and','the','for'].includes(x));if(w.length&&w.filter(x=>has(n,x)).length/w.length>=0.67)o.match.push(nm)}
+ const cy=new Date().getFullYear();
+ for(const m of text.matchAll(/\b(19[5-9]\d|20[0-4]\d)\b/g)){const y=m[1];if(+y>=cy)continue;if(D.years.includes(y)){o.match.push(y);continue}
+  const ctx=text.slice(Math.max(0,m.index-60),m.index+30).toLowerCase();
+  if(D.years.length&&/graduat|complet|finish|pass|join|start|since|bachelor|degree|batch|work|until|till/.test(ctx))o.checks.push(`You mentioned ${y}, which isn't in your SOP or CV (they mention ${D.years.join(', ')}). If it's one of their dates, make sure it matches.`)}
+ for(const g of af.gpa){if(!D.gpa.length)break;if(D.gpa.some(d=>Math.abs(d-g)<0.06))o.match.push('GPA '+g);else o.conflicts.push(`You said a GPA of ${g}, but your documents say ${D.gpa.join(' or ')}. Contradicting your own documents is a common reason to refuse.`)}
+ for(const e of af.exp){if(!D.exp.length)break;if(D.exp.includes(e))o.match.push(e+(e==1?' year':' years')+' of experience');else o.conflicts.push(`You said ${e} year${e==1?'':'s'} of experience, but your documents say ${D.exp.join(' or ')}. Keep your story identical to what you submitted.`)}
+ for(const v of af.money){if(!D.money.length)break;if(D.money.some(d=>Math.abs(v-d)/d<=0.1))o.match.push('£'+v.toLocaleString('en-GB'));else o.checks.push(`You said £${v.toLocaleString('en-GB')}, which doesn't match any amount in your documents (${D.money.map(d=>'£'+d.toLocaleString('en-GB')).join(', ')}).`)}
+ if(ws.length>=25&&DOCSH.size){const a=shingles(ws);let hit=0;for(const s of a)if(DOCSH.has(s))hit++;o.recited=a.size?hit/a.size:0}
+ o.match=[...new Set(o.match)];o.conflicts=[...new Set(o.conflicts)];o.checks=[...new Set(o.checks)];return o;
+}
+const docBlock=d=>(d.sop?'Statement of purpose, as submitted:\n"""\n'+d.sop+'\n"""\n':'')+(d.cv?'CV, as submitted:\n"""\n'+d.cv+'\n"""\n':'');
+const docSnap=()=>DOCF?{sop:docs.sop.slice(0,8000),cv:docs.cv.slice(0,6000)}:null;
+function saveDocs(){store.set('docs',docs)}
+function renderDocFacts(){
+ docFacts();const el=$('#docFacts');
+ if(!DOCF){el.innerHTML='<h4>What the app will check</h4><p class="muted small" style="margin:6px 0 0">Add an SOP or CV above to turn on cross-checking.</p>';return}
+ const ch=(lab,arr)=>arr.length?`<div class="fc" style="margin-top:10px"><b>${lab}</b>${arr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
+ el.innerHTML='<h4>What the app will check in each answer</h4>'+ch('Years',DOCF.years)+ch('Grades',DOCF.gpa.map(g=>'GPA '+g))+ch('Experience',DOCF.exp.map(e=>e+(e==1?' year':' years')))+ch('Amounts',DOCF.money.map(m=>'£'+m.toLocaleString('en-GB')))+ch('Names and organisations',[...DOCF.acr,...DOCF.names].slice(0,30))+'<p class="small muted" style="margin:10px 0 0">It also measures word-for-word overlap with the documents, to spot recited answers.</p>';
+}
+function bindDocs(){
+ document.querySelectorAll('[data-doc]').forEach(card=>{const k=card.dataset.doc,ta=card.querySelector('[data-text]'),st=card.querySelector('[data-st]'),fi=card.querySelector('input[type=file]');
+  const sync=()=>{st.textContent=docs[k].trim()?`${docs[k+'Name']||'Pasted text'} · ${words(docs[k]).length} words`:'Not added'};
+  ta.value=docs[k];sync();
+  ta.oninput=()=>{docs[k]=ta.value;docs[k+'Name']=ta.value.trim()?(docs[k+'Name']||'Pasted text'):'';saveDocs();sync();renderDocFacts();renderModule()};
+  fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;st.textContent='Reading '+f.name+'…';
+   try{const t=String(await fileText(f)).replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n/g,'\n').trim();if(!t)throw new Error('No text found. A scanned PDF has no text layer: paste the text instead.');
+    docs[k]=t;docs[k+'Name']=f.name;ta.value=t;saveDocs();sync();renderDocFacts();renderModule()}catch(e){st.textContent=e&&e.message||'Could not read that file.'}};
+  card.querySelector('[data-clear]').onclick=()=>{docs[k]='';docs[k+'Name']='';ta.value='';saveDocs();sync();renderDocFacts();renderModule()};});
+ $('#aiQBtn').onclick=aiQuestions;$('#aiQClear').onclick=()=>{docs.aiqs=[];saveDocs();renderAiQs()};
+}
+function renderAiQs(){const q=docs.aiqs||[];$('#aiQList').innerHTML=q.map(x=>`<li>${esc(x.question)} <span class="muted small">(${esc(x.topic)})</span></li>`).join('');$('#aiQClear').hidden=!q.length;$('#aiQs').hidden=!q.length&&!CAP.sample}
+async function aiQuestions(){
+ const msg=$('#aiQMsg');if(!DOCF){msg.textContent='Add an SOP or CV first.';return}if(!CAP.sample)return;$('#aiQBtn').disabled=true;msg.textContent='Reading the documents…';
+ const pr=`You are a UK university compliance officer preparing a recorded pre-CAS credibility interview for ${profile.uni||'a UK university'}${profile.course?', course: '+profile.course:''}. Read the candidate's statement of purpose and CV below and write 6 follow-up questions an assessor would ask to test that the story is genuine and consistent: dates, roles, grades, gaps, the link between past study or work and the course, and the career plan. Each question must be answerable in two minutes and must not quote the documents at length.\n\n${docBlock(docSnap())}\nReply with JSON only: {"questions":[{"topic":"Background, Course, University, UK, Career, Finance, Living or Visa","question":"..."}]}`;
+ try{let v;if(typeof CAP.sample.json=='function')v=await CAP.sample.json(pr,{modelTier:'default'});else{const r=await CAP.sample(pr,{modelTier:'default'});const t=String(r&&r.text||'');v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  const qs=(v&&Array.isArray(v.questions)?v.questions:[]).filter(q=>q&&q.question).slice(0,8).map(q=>({topic:String(q.topic||''),question:String(q.question)}));
+  docs.aiqs=qs;saveDocs();renderAiQs();msg.textContent=qs.length?'Added. Each interview will include one or two follow-up questions.':'No questions came back. Try again.'}
+ catch(e){msg.textContent=e&&e.code=='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code=='not_granted'?'AI was not allowed here.':'That did not work. Try again.'}
+ finally{$('#aiQBtn').disabled=false}
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function docQuestions(){
+ if(!+settings.docq)return[];const out=[];
+ if(docs.cv.trim())out.push({text:'Talk me through your education and work history, with dates.',cat:'background',src:'CV'},{text:'Tell me about your most recent job: the organisation, your role and what you did there.',cat:'background',src:'CV'});
+ if(docs.sop.trim())out.push({text:'Without looking at it, tell me the main points of your statement of purpose.',cat:'course',src:'SOP'},{text:'Your statement of purpose describes your plans after the course. Explain them in more detail.',cat:'career',src:'SOP'});
+ (docs.aiqs||[]).forEach(q=>out.push({text:q.question,cat:normCat(q.topic)||detectCat(q.question),src:'SOP/CV'}));
+ return out.map((q,i)=>Object.assign({id:'d'+(i+1),prep:0,ans:0,kw:[]},q));
+}
+
+/* ---------- live interview ---------- */
+const L={on:false,fin:false,log:[],asked:new Set(),rec:null,answers:[],start:0,turn:null};
+const ACKS=['Okay.','Thank you.','Right.','I see.','All right.'];
+const REPEAT=/\b(repeat|pardon|say (that|it) again|come again|didn'?t (hear|understand|catch))\b/;
+function lStatus(s,t){const el=$('#lStatus');el.dataset.s=s;el.querySelector('span').textContent=t;$('#officer').classList.toggle('talk',s=='talk')}
+function renderLog(){const el=$('#lLog');el.innerHTML=L.log.length?L.log.map(m=>`<p class="${m.who=='me'?'me':''}"><b>${m.who=='me'?'You':'Interviewer'}</b>${esc(m.text)}</p>`).join(''):'<p class="muted small" style="background:none">The conversation appears here.</p>';el.scrollTop=el.scrollHeight}
+const ttsOk=()=>('speechSynthesis' in window&&voices.length>0)||!!CAP.tts;
+async function officerSay(text){
+ if(!L.on)return;L.log.push({who:'officer',text});renderLog();$('#lSay').textContent=text;S.phase='live-officer';lStatus('talk','Interviewer is speaking');
+ if(ttsOk())await speak(text,true);else await sleep(1200+text.length*45);
+ if(L.on)lStatus('idle','');
+}
+function listenTurn(a,maxSec){return new Promise(resolve=>{
+ if(!L.on)return resolve({why:'end',text:''});
+ const u=a.au,startIdx=a.finals.length;let t0=0,iv=0,done=false,started=false;
+ u.first=null;u.last=null;u.run=0;a.firstText=null;a.lastText=null;a.partial='';$('#lLive').textContent='';
+ const end=async why=>{if(done)return;done=true;clearInterval(iv);clearTimeout(L.turn&&L.turn.wait);L.turn=null;$('#lDone').hidden=true;$('#lTalk').hidden=true;
+  if(started){S.phase='live-wait';stopRecognition(a);lStatus('think','…');await sleep(800);
+   if(u.first!=null&&u.last!=null&&u.last>u.first)a.speakMs+=u.last-u.first+600;else if(a.firstText&&a.lastText&&a.lastText>a.firstText)a.speakMs+=a.lastText-a.firstText+1000;
+   if(a.lat==null&&(a.finals.length>startIdx||a.partial))a.lat=u.first!=null?u.first/1000:a.firstText?(a.firstText-t0)/1000:null}
+  if(S.cur===a)S.cur=null;
+  const text=(a.finals.slice(startIdx).join(' ')+' '+(a.partial||'')).trim();if(a.partial){a.finals.push(a.partial);a.partial=''}
+  if(text)L.log.push({who:'me',text});renderLog();resolve({why,text})};
+ const begin=()=>{if(started||done||!L.on)return;started=true;clearTimeout(L.turn&&L.turn.wait);$('#lTalk').hidden=true;$('#lDone').hidden=false;
+  a.t0=t0=performance.now();S.cur=a;S.phase='answer';startRecognition(a);lStatus('listen','Listening…');
+  iv=setInterval(()=>{const now=performance.now(),lastV=Math.max(u.last!=null?t0+u.last:0,a.lastText||0),spoke=u.first!=null||a.finals.length>startIdx||!!a.partial;
+   $('#lClock').textContent='Interview time '+fmt((now-L.start)/1000);
+   if(spoke&&lastV&&now-lastV>2600)end('ok');else if(!spoke&&now-t0>9000)end('silent');else if(now-t0>maxSec*1000)end('long')},200)};
+ L.turn={finish:()=>end('done'),begin,wait:0};
+ if(CAP.dictation){lStatus('idle','Your turn: press Answer or Space');$('#lTalk').hidden=false;L.turn.wait=setTimeout(()=>{if(!started)end('silent')},20000)}
+ else begin();
+})}
+function ruleFollowUp(text,q){
+ const n=norm(text),ws=words(text),W=ws.length,hasR=re=>re.test(n),ql=q.text.toLowerCase();
+ if(DOCF){const c=crossCheck(text,n,ws).conflicts[0];if(c){const m=c.match(/You said (?:a GPA of )?(.+?), but your documents say (.+?)\./);return m?`Your documents say ${m[2]}, but you said ${m[1]}. Which is correct?`:'That is different from what your documents say. Can you explain?'}}
+ if(hasR(/\b(agent|agency|consultancy|consultant)\b/))return'You mentioned an agent. Who decided on this course and university, you or the agent?';
+ if(RISKS[1][0].test(n))return'How many hours can you work during term time? And how will you pay your fees and living costs without that work?';
+ if(RISKS[2][0].test(n))return'What will you do when your visa ends?';
+ if(W<12)return'Could you tell me a bit more about that?';
+ const known=DOCF?DOCF.names.join(' ').toLowerCase():'';
+ const other=(text.match(/\b(?:University of [A-Z][a-z]+(?: [A-Z][a-z]+)?|[A-Z][a-z]+(?: [A-Z][a-z]+)? University)\b/g)||[]).filter(x=>!/york st john/i.test(x)&&!known.includes(x.toLowerCase()));
+ if(other.length&&(q.cat=='university'||q.cat=='uk'))return`Why didn't you choose ${other[0]}?`;
+ if(q.cat=='finance'){if(!/\d/.test(text))return'How much is that exactly, in pounds?';
+  if(hasR(/\b(father|mother|parents?|uncle|aunt|brother|sister|family|sponsor)\b/)&&!hasR(/\b(income|earns?|salary|business|farm|farming|job|works?|pension|rent|shop)\b/))return'What does your sponsor do for a living, and roughly how much do they earn?';
+  if(!hasR(/\b(bank|account|loan|savings?|deposit)\b/))return'Where is the money held at the moment?'}
+ if(q.cat=='course'&&/course|programme|module|learn|curriculum|topic|skill|structure/.test(ql)&&!/club|extracurricular|time|homework|collaborat/.test(ql)&&!hasR(/\b(modules?|dissertation|capstone)\b/))return'Can you name two modules on your course and say what you will learn in them?';
+ if(q.cat=='university'&&/why|choose|chose|reason|prioriti|over others|stand out/.test(ql)&&!hasR(/\b(compar\w*|other universit\w*|also applied|considered)\b/))return'Which other universities did you consider?';
+ if(q.cat=='career'){if(!hasR(/\b(return|go back|come back|back home|nepal|home country)\b/))return'Where will you work after your course: in the UK or back home?';
+  if(!hasR(/\b(officer|manager|analyst|consultant|coordinator|engineer|teacher|lecturer|researcher|accountant|developer|director|specialist|executive|assistant|scientist|planner|ranger)\b/))return'What job title exactly are you aiming for, and with what kind of employer?'}
+ if(q.cat=='living'&&/accommodat|live|stay|rent/.test(ql)&&!/\d/.test(text))return'How much will that cost per week or per month, and have you booked it?';
+ if(q.cat=='visa'&&/work/.test(ql)&&!hasR(/\b(20|twenty)\b/))return'How many hours exactly can you work during term time?';
+ if(GENERIC.some(g=>has(n,g)))return q.cat=='uk'?'That could apply to many countries. What is it about the UK specifically, for your course?':'Can you give me a specific example?';
+ return null;
+}
+async function aiFollowUp(q,left){
+ const P=profile,convo=L.log.slice(-8).map(m=>(m.who=='officer'?'Interviewer: ':'Candidate: ')+m.text).join('\n');
+ const pr=`You are a UK university compliance officer running a live pre-CAS credibility interview by video for ${P.uni||'a UK university'}${P.course?' (course: '+P.course+')':''}.\n${DOCF?'Excerpts of the documents the candidate submitted:\n'+docBlock({sop:docs.sop.slice(0,2500),cv:docs.cv.slice(0,1500)})+'\n':''}Current topic: ${CATS[q.cat].label}. Main question: "${q.text}"\nRecent conversation (from speech recognition, so ignore recognition errors):\n${convo}\n\nDecide whether to ask ONE short follow-up question, under 25 words, that probes something vague, generic, inconsistent with the documents, risky (an agent choosing, working to fund study, wanting to stay, unclear funding) or missing a key fact. If the answer is already specific and credible, move on. You may ask ${left} more follow-up${left>1?'s':''} on this topic. Reply with JSON only: {"followup":"the question"} or {"followup":null}`;
+ const call=typeof CAP.sample.json=='function'?CAP.sample.json(pr,{modelTier:'quick'}):CAP.sample(pr,{modelTier:'quick'}).then(r=>{const t=String(r&&r.text||'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))});
+ const v=await Promise.race([call,sleep(9000).then(()=>{throw new Error('timeout')})]);
+ const f=v&&typeof v.followup=='string'?v.followup.trim():'';return f&&f.length<240?f:null;
+}
+async function nextFollowUp(q,text,left){
+ let f;const useAi=!!CAP.sample&&!!+settings.liveAi;
+ if(useAi){try{f=await aiFollowUp(q,left)}catch(e){f=undefined}}
+ if(!useAi||f===undefined)f=ruleFollowUp(text,q);
+ if(!f||L.asked.has(f))return null;L.asked.add(f);return f;
+}
+async function liveStart(){
+ if(L.on||L.fin)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR&&!CAP.dictation){$('#lNote').textContent='Live mode needs speech recognition. Open the app in Chrome or Edge.';return}
+ if(!QUESTIONS.length){location.hash='#module';return}
+ $('#lStart').disabled=true;$('#lNote').textContent='';
+ if(!camOn&&!(window.claude&&typeof window.claude.use=='function'))await startCamera();
+ if(camOn&&visionState=='ready'&&!calib)await calibrate();
+ L.on=true;L.log=[];L.asked=new Set();L.answers=[];L.start=performance.now();S.idShot=null;renderLog();
+ $('#lStart').hidden=true;$('#lEnd').hidden=false;['#lN','#lFu','#lAi'].forEach(x=>$(x).disabled=true);
+ L.rec={};startRecording(L.rec);
+ const qs=pickQuestions(+settings.liveN||10).map(q=>Object.assign({},q));
+ await officerSay(`Hello, and thank you for joining. I'm the interviewer for your pre-CAS interview with ${profile.uni||'the university'}. This is a live interview, so answer naturally, as you would in a video call. Can you hear me clearly? Please tell me your full name.`);
+ if(L.on){const intro=newAnswer({id:'intro',text:'Please tell me your full name.',cat:'check',kw:[]});intro.speakMs=0;await listenTurn(intro,30)}
+ await officerSay("Thank you. Let's begin.");
+ for(let i=0;i<qs.length&&L.on;i++){
+  const q=qs[i],a=newAnswer(q);a.limit=90;a.speakMs=0;a.lat=null;a.probes=[];a.tStart=performance.now();L.answers.push(a);
+  let last=q.text,rep=0,nudged=false,askedRepeat=false,fu=0;
+  await officerSay((i?ACKS[Math.floor(Math.random()*ACKS.length)]+' ':'')+q.text);
+  while(L.on){
+   const r=await listenTurn(a,fu?60:120);if(!L.on)break;const rn=norm(r.text),rw=words(r.text).length;
+   if(r.why=='silent'){if(!nudged){nudged=true;askedRepeat=true;await officerSay('Take your time. Would you like me to repeat the question?');continue}await officerSay("Let's move on.");break}
+   if(rep<1&&((rw<10&&REPEAT.test(rn))||(askedRepeat&&rw<6&&/\b(yes|yeah|please|sure|ok|okay)\b/.test(rn)))){rep++;askedRepeat=false;await officerSay('Of course. '+last);continue}
+   askedRepeat=false;
+   if(r.why=='long'){await officerSay('Thank you, let me stop you there.');break}
+   const left=(+settings.liveFu)-fu;if(left<=0)break;
+   lStatus('think','Interviewer is thinking…');const f=await nextFollowUp(q,r.text,left);if(!f||!L.on)break;
+   fu++;a.probes.push(f);last=f;await officerSay(f);
+  }
+  a.t1=performance.now();a.t0=a.tStart;
+ }
+ if(L.on)await officerSay("Thank you. That's all my questions, and the interview is now finished.");
+ liveFinish();
+}
+function liveStop(){if(!L.on)return;L.on=false;stopSpeak();if(L.turn)L.turn.finish()}
+async function liveFinish(){
+ if(L.fin)return;L.fin=true;L.on=false;stopSpeak();S.phase='scoring';
+ lStatus('think','Marking your interview…');['#lEnd','#lTalk','#lDone'].forEach(x=>$(x).hidden=true);
+ if(L.rec)stopRecording(L.rec);await sleep(1500);
+ L.answers.forEach(a=>{if(!a.t1&&a.finals.length){a.t1=performance.now();a.t0=a.tStart}});
+ const done=L.answers.filter(a=>a.t1);
+ S.phase='setup';$('#lStart').hidden=false;$('#lStart').disabled=false;['#lN','#lFu','#lAi'].forEach(x=>$(x).disabled=false);lStatus('idle','Ready');L.fin=false;
+ if(!done.length){$('#lSay').textContent='The interview ended before any answers were recorded.';return}
+ const rep=buildReport(done);rep.mode='live';rep.log=L.log.slice();rep.fu=done.reduce((t,a)=>t+(a.probes||[]).length,0);rep.live=true;
+ S.videos=[];S.liveVideo=L.rec&&L.rec.video?{url:L.rec.video,ext:L.rec.vext}:null;S.lastReport=rep;
+ const saved=JSON.parse(JSON.stringify(rep));delete saved.live;history.unshift(saved);history=history.slice(0,20);store.set('history',history);
+ location.hash='#results';route();
+}
+$('#lStart').onclick=liveStart;$('#lEnd').onclick=liveStop;
+$('#lTalk').onclick=()=>{if(L.turn&&L.turn.begin)L.turn.begin()};
+$('#lDone').onclick=()=>{if(L.turn)L.turn.finish()};
+addEventListener('keydown',e=>{if(!L.on||e.target.matches('input,textarea,select'))return;if(e.code=='Space'&&!$('#lTalk').hidden){e.preventDefault();L.turn&&L.turn.begin()}});
+
+/* ---------- marking ---------- */
+function moneyNums(text){const out=[];const re=/(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\b|thousand)?/gi;let m;while((m=re.exec(text))){let v=parseFloat(m[1].replace(/,/g,''));if(m[2])v*=1000;if(v>=500)out.push(v)}return out}
+function mattr(ws,win=40){if(!ws.length)return 0;if(ws.length<win)return new Set(ws).size/ws.length;let s=0,n=0;for(let i=0;i+win<=ws.length;i++){s+=new Set(ws.slice(i,i+win)).size/win;n++}return s/n}
+function evalAnswer(a){
+ const text=a.finals.join(' ').replace(/\s+/g,' ').trim(),n=norm(text),ws=words(text),W=ws.length;
+ const r={n:0,q:a.q,cat:a.cat,src:a.src||'',text,words:W,flags:[],tips:[],risks:[],timedOut:!!a.timedOut};
+ const durS=Math.max(0,(a.t1-a.t0)/1000);r.dur=Math.round(durS);
+ if(W<5){Object.assign(r,{content:0,answered:false});r.tips.push(W?'Almost nothing was captured. Speak up and give a full answer.':'No answer was captured. In the real interview a silent answer counts against you.');return r}
+ r.answered=true;const C=CATS[a.cat];
+ const kws=[...C.kw,...(a.kw||[])];const hits=new Set(kws.filter(k=>has(n,k)));const ownHits=(a.kw||[]).filter(k=>has(n,k));
+ const cov=a.cat=='general'?clamp(0.5+W/200):clamp(hits.size/6);
+ const nums=(text.match(/\d+/g)||[]).length,money=/pound|£|\bgbp\b/i.test(text)?1:0;
+ const proper=(text.match(/(?:^|\s)(?!I\b)[A-Z][a-z]{2,}/g)||[]).length;
+ const spec=clamp((Math.min(nums,4)+money+proper*0.5+ownHits.length)/5);
+ const reasons=(n.match(REASONS)||[]).length;const reas=clamp(reasons/3);
+ const T=clamp((a.limit||settings.ans)/60*95,40,160),len=W<0.3*T?0.15:W<0.6*T?0.45:W<0.9*T?0.75:1;
+ let prof=0.6;const P=profile;
+ if((a.cat=='course'||a.cat=='university')&&P.course){const toks=words(P.course).filter(t=>t.length>3&&!['msc','masters','master','with','science','arts'].includes(t));if(toks.length){const m=toks.filter(t=>n.includes(' '+t)).length/toks.length;prof=m>=0.5?1:m>0?0.7:0.2;if(m==0)r.tips.push(`Say the exact name of your course (${P.course}).`)}}
+ if(a.cat=='finance'&&+P.fee){const vals=moneyNums(text),fee=+P.fee,dep=+P.deposit||0;const targets=[fee,dep,fee-dep].filter(x=>x>0);
+  if(vals.length){const ok=vals.some(v=>targets.some(t=>Math.abs(v-t)/t<=0.1));prof=ok?1:0.3;if(!ok&&/fee|tuition|deposit|paid/.test(n))r.risks.push(`Figures you gave (£${vals.map(v=>v.toLocaleString('en-GB')).join(', £')}) don't match your profile (fee £${fee.toLocaleString('en-GB')}${dep?', deposit £'+dep.toLocaleString('en-GB'):''}). Inconsistent numbers are a common reason to refuse.`)}else prof=0.3}
+ if(a.cat=='career')prof=/\b(return|go back|come back|back home|nepal|home country)\b/.test(n)?1:0.4;
+ let content=10*(0.3*cov+0.25*spec+0.15*reas+0.2*len+0.1*prof);
+ const gen=GENERIC.filter(g=>has(n,g));if(gen.length){content-=Math.min(2.5,gen.length*0.8)*(1-spec*0.6);r.flags.push('Generic phrases: “'+gen.slice(0,3).join('”, “')+'”. Replace them with facts.')}
+ const uns=UNSURE.filter(u=>n.includes(u));if(uns.length){content-=3;r.flags.push('You said “'+uns[0]+'”. Uncertainty on a core topic is a red flag; prepare this one.')}
+ if(DOCF){const d=crossCheck(text,n,ws);r.doc=d;r.risks.push(...d.conflicts);if(d.recited>=0.3)r.flags.push(`About ${pct(d.recited)} of this answer repeats your SOP or CV word for word. Assessors notice recited answers: say it in your own words.`);if(d.recited>=0.45)content-=1}
+ for(const [re,msg] of RISKS)if(re.test(n))r.risks.push(msg);
+ content-=2.5*r.risks.length;r.content=clamp(content,0,10);r.cov=cov;r.spec=spec;r.reas=reas;r.len=len;
+ if(a.cat!='general'){if(cov<0.5)r.tips.push(C.tip);if(spec<0.4)r.tips.push('Add specific facts: names, figures in pounds, dates or durations.');if(reas<0.34)r.tips.push('Give a reason (“because…”, “this will help me…”) and one example.');if(len<0.75)r.tips.push(`Develop the answer more: use most of the ${a.limit||settings.ans} seconds, with a reason and a specific fact.`)}
+ if((a.kw||[]).length&&ownHits.length<Math.ceil(a.kw.length/2))r.tips.push('Key points from the module you missed: '+a.kw.filter(k=>!has(n,k)).slice(0,5).join(', ')+'.');
+ // speech
+ const u=a.au;const aSpan=u.first!=null&&u.last!=null&&u.last>u.first?(u.last-u.first)/1000+0.6:0;const tSpan=a.firstText&&a.lastText&&a.lastText>a.firstText?(a.lastText-a.firstText)/1000+1:0;
+ let span=a.speakMs?a.speakMs/1000:Math.max(aSpan,tSpan);if(!span||W/(span/60)>230)span=durS;
+ let wpm=span>3&&a.rk!='typed'?W/(span/60):null;if(wpm>250)wpm=null;r.wpm=wpm&&Math.round(wpm);r.longP=u.n?u.longP:null;r.latency=a.lat!=null?Math.round(a.lat*10)/10:u.first!=null?Math.round(u.first/100)/10:null;
+ const fill=(n.match(FILLERS)||[]).length;r.fillers=fill;
+ const rate=wpm==null?0.6:wpm>=105&&wpm<=170?1:wpm>=90&&wpm<=190?0.75:wpm>=70?0.5:0.3;
+ const ppm=u.n&&span>0?u.longP/(span/60):null;const pause=ppm==null?0.7:ppm<0.5?1:ppm<1.5?0.8:ppm<3?0.6:0.4;
+ const fr100=fill/W*100;const filler=fr100<2?1:fr100<5?0.75:fr100<8?0.5:0.3;
+ r.fluency=clamp(0.45*rate+0.35*pause+0.2*filler-(r.latency>6?0.1:0));
+ const tt=mattr(ws);const lng=ws.filter(w=>w.length>=7).length/W;const acad=ws.filter(w=>ACAD.has(w)).length;
+ r.lexical=clamp((0.5*clamp((tt-0.5)/0.28)+0.3*clamp((lng-0.07)/0.15)+0.2*clamp(acad/6))*(0.6+0.4*clamp(W/80)));
+ const dens=(n.match(COMPLEX)||[]).length/W*100;const tenses=[/\b(was|were|did|had)\b|\b\w{3,}ed\b/,/\b(will|going to|plan to|intend to|would like to|hope to)\b/,/\b(have|has) (been|\w+ed|done|made|taken|gained)\b/].filter(x=>x.test(n)).length;
+ r.structure=clamp(0.6*clamp((dens-1.5)/6)+0.4*tenses/3);
+ const conf=avg(a.confs);const vs=u.voiced/1000;const wpvs=vs>2?W/vs:null;
+ r.clarity=clamp(conf!=null&&wpvs!=null?0.6*clamp((conf-0.6)/0.35)+0.4*clamp(wpvs/2):conf!=null?clamp((conf-0.6)/0.35):wpvs!=null?clamp(wpvs/2):0.7);
+ r.quiet=u.lvlN>5&&u.lvl/u.lvlN<-42;
+ if(wpm&&wpm<90)r.tips.push(`Your pace was about ${Math.round(wpm)} words a minute. Aim for 110 to 160: practise the content until it flows.`);
+ if(wpm&&wpm>190)r.tips.push(`You spoke very fast (about ${Math.round(wpm)} words a minute). Slow down so every word is clear.`);
+ if(ppm!=null&&ppm>=1.5)r.tips.push(`${u.longP} long pauses. Use the preparation time to plan three points, then speak through them.`);
+ if(fr100>=5)r.tips.push(`${fill} filler words (um, actually, basically…). Pause silently instead.`);
+ if(r.latency>6)r.tips.push(`You took ${r.latency}s to start. Begin with a direct one-line answer, then expand.`);
+ if(r.quiet)r.tips.push('You sounded quiet. Sit closer to the microphone or speak up.');
+ // camera
+ const v=a.vis;if(v.n>=10&&v.face+v.multi>0){const f=Math.max(v.face,1);
+  r.cam={visible:v.face/v.n,eye:v.look/f,framing:Math.min(v.centred,v.dist)/f,posture:v.pn>=5?v.pok/v.pn:null,down:v.down/f,sidePerMin:durS>5?v.sideEv/(durS/60):0,multi:v.multi/v.n,light:v.ln?v.lok/v.ln:null,smile:v.smile/f,move:v.move/f};
+  const c=r.cam;r.presence=clamp(0.4*c.eye+0.25*c.framing+0.2*(c.posture??c.framing)+0.15*c.visible);
+  if(c.down>0.35)r.flags.push(`You looked down ${pct(c.down)} of the time. Assessors may think you are reading notes.`);
+  if(c.sidePerMin>3)r.flags.push(`You glanced away ${v.sideEv} times. Frequent side glances can look like help from off camera.`);
+  if(c.multi>0.03)r.risks.push('Another face appeared in the frame. In a real interview this can mean automatic rejection.');
+  if(c.visible<0.85)r.flags.push(`Your face was out of frame ${pct(1-c.visible)} of the time.`);
+  if(c.eye<0.6&&c.down<=0.35)r.tips.push('Keep your eyes on the screen near the camera while you speak.');
+  if(c.posture!=null&&c.posture<0.6)r.tips.push('Sit upright with both shoulders level and in view.');
+  if(c.framing<0.6)r.tips.push('Stay centred with your head and shoulders inside the frame.');}
+ return r;
+}
+const OUT={pass:{label:'Likely pass',cls:'pass',desc:'Your answers show researched, genuine intent and clear English. Keep this level of detail in the real recording.'},
+ resit:{label:'Borderline: resit likely',cls:'resit',desc:'Some answers would make an assessor hesitate. Fix the weak topics below and practise them again.'},
+ fail:{label:'Likely fail',cls:'fail',desc:'Several answers are too vague, short or risky to convince an assessor yet. Work through the priorities below.'},
+ conduct:{label:'Fail: conduct concern',cls:'fail',desc:'The camera picked up something assessors treat as a serious breach, such as another person in frame or leaving the camera. That alone can lead to rejection.'}};
+function evalCheck(a){
+ const text=a.finals.join(' ').trim(),said=new Set(words(text)),target=words(a.read),sim=target.length?target.filter(w=>said.has(w)).length/target.length:0,heard=a.au.n?a.au.voiced/1000:null;
+ const c={kind:a.kind,sim,text};
+ if(a.kind=='audio'){c.ok=(heard==null||heard>=1.5)&&(sim>=0.6||a.rk=='typed');
+  c.msg=heard!=null&&heard<1.5?'Audio check: the microphone barely picked you up. Check the input device and speak up.':sim<0.6&&a.rk!='typed'?`Audio check: only ${pct(sim)} of the sentence was recognised. Speak a little slower and more clearly, or check the microphone.`:'Audio check: the microphone heard you clearly and the sentence was recognised.'}
+ else{const seen=a.idSeen>=4;c.passport=seen;c.ok=seen&&sim>=0.6;
+  c.msg=(seen?'Identity check: the camera saw your passport photo next to your face.':'Identity check: the camera could not pick out the passport photo. Check the snapshot: hold the photo page flat, close to your face and without glare.')+(sim>=0.6?' The declaration was read clearly.':` Only ${pct(sim)} of the declaration was recognised: read all of it, clearly.`)}
+ return c;
+}
+function buildReport(ans){
+ const checks=ans.filter(a=>a.kind).map(evalCheck);
+ const per=ans.filter(a=>!a.kind).map((a,i)=>Object.assign(evalAnswer(a),{n:i+1,probes:a.probes||[]}));
+ const ansd=per.filter(p=>p.answered);
+ const byCat={};per.filter(p=>p.cat!='general').forEach(p=>(byCat[p.cat]=byCat[p.cat]||[]).push(p.content));
+ const cats=CAT_ORDER.filter(c=>byCat[c]).map(c=>({key:c,label:CATS[c].label,score:avg(byCat[c])}));
+ const credVals=per.filter(p=>p.cat!='general').map(p=>p.content);const cred=credVals.length?avg(credVals)*10:avg(per.map(p=>p.content||0))*10;
+ const m=k=>{const v=ansd.map(p=>p[k]).filter(x=>x!=null);return v.length?avg(v):null};
+ const eng={fluency:m('fluency'),lexical:m('lexical'),structure:m('structure'),clarity:m('clarity')};
+ const engScore=ansd.length?100*(0.35*(eng.fluency||0)+0.25*(eng.lexical||0)+0.2*(eng.structure||0)+0.2*(eng.clarity||0))*(ansd.length/Math.max(per.length,1)):0;
+ const camP=per.filter(p=>p.cam);const cm=k=>{const v=camP.map(p=>p.cam[k]).filter(x=>x!=null);return v.length?avg(v):null};
+ const cam=camP.length?{eye:cm('eye'),framing:cm('framing'),posture:cm('posture'),visible:cm('visible'),down:cm('down'),multi:cm('multi'),light:cm('light'),smile:cm('smile')}:null;
+ const pres=camP.length?100*avg(camP.map(p=>p.presence)):null;
+ const overall=Math.round(pres==null?(cred*0.5+engScore*0.3)/0.8:cred*0.5+engScore*0.3+pres*0.2);
+ const risks=[];per.forEach(p=>p.risks.forEach(x=>risks.push({n:p.n,t:x})));
+ const weak=cats.filter(c=>CORE.concat(['living','visa','background']).includes(c.key)&&c.score<4.5);
+ const conduct=cam&&(cam.multi>0.03||cam.visible<0.6);
+ let outcome=conduct?'conduct':overall>=70&&!weak.length&&!risks.length?'pass':overall>=55||(overall>=50&&!risks.length)?'resit':'fail';
+ const engAvg=ansd.length?(0.35*(eng.fluency||0)+0.25*(eng.lexical||0)+0.2*(eng.structure||0)+0.2*(eng.clarity||0)):0;
+ const band=ansd.length?Math.min(8,Math.max(4,Math.round((3.5+4.5*engAvg)*2)/2)):null;
+ const pri=[];
+ risks.slice(0,2).forEach(r=>pri.push(`Q${r.n}: ${r.t}`));
+ [...cats].sort((a,b)=>a.score-b.score).filter(c=>c.score<6).slice(0,3).forEach(c=>pri.push(`${c.label} (${c.score.toFixed(1)}/10): ${CATS[c.key].tip}`));
+ const engLow=Object.entries(eng).filter(([k,v])=>v!=null&&v<0.55).sort((a,b)=>a[1]-b[1])[0];
+ const ENG_TIP={fluency:'Fluency: practise each topic aloud until you can speak for a minute without long pauses or fillers.',lexical:'Vocabulary: use precise words for your field and course instead of repeating simple ones.',structure:'Sentences: link ideas with because, which, although and so that, and use past, present and future forms.',clarity:'Clarity: speak a little slower and finish word endings so the recording is easy to follow.'};
+ if(engLow)pri.push(ENG_TIP[engLow[0]]);
+ if(cam&&cam.down>0.3)pri.push('Camera: you often looked down. Practise without notes, eyes on the screen.');
+ else if(cam&&cam.eye!=null&&cam.eye<0.6)pri.push('Camera: hold eye contact with the screen while you speak.');
+ const dp=per.filter(p=>p.doc);const docSum=DOCF?{match:[...new Set(dp.flatMap(p=>p.doc.match))],conflicts:dp.reduce((t,p)=>t+p.doc.conflicts.length,0),checks:dp.flatMap(p=>p.doc.checks.map(t=>({n:p.n,t}))),recited:dp.filter(p=>p.doc.recited>=0.3).map(p=>({n:p.n,v:p.doc.recited}))}:null;
+ checks.filter(c=>!c.ok).forEach(c=>pri.unshift(c.msg));
+ const latV=per.map(p=>p.latency).filter(x=>x!=null);
+ return{lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
+}
+
+/* ---------- report ---------- */
+const row=(label,val,txt)=>{const p=Math.round(clamp(val)*100);return`<div class="row"><span>${esc(label)}</span><div class="b"><i class="lv-${lv(val)}" style="width:${p}%"></i></div><b>${esc(txt??p+'%')}</b></div>`};
+function renderReport(rep){
+ const box=$('#report');
+ if(!rep){box.innerHTML=`<div class="card" style="max-width:640px"><h2 style="font-size:28px">No interview yet</h2><p class="muted">Finish a practice interview and your marked report appears here: an overall outcome, scores for each topic, spoken English, camera conduct, and feedback on every answer.</p><a class="btn" href="#interview">Go to the interview</a></div>`+histHTML();bindHist();return}
+ const o=OUT[rep.outcome]||OUT.fail;const vids=rep.live?S.videos||[]:[];
+ const P=rep.profile||{};
+ let h=`<div class="hero ${o.cls}"><div><span class="tag">Practice outcome</span><h2>${o.label}</h2><p>${o.desc}</p><p class="small">${esc(rep.date)} · ${rep.mode=='live'?'Live interview · ':''}${rep.n} questions${P.course?' · '+esc(P.course):''}${P.name?' · '+esc(P.name):''}</p></div>
+ <div class="big">${rep.overall}<small>out of 100</small></div>
+ <div class="subs"><div><span>Credibility (50%)</span><b>${rep.cred}/100</b></div><div><span>Spoken English (30%)</span><b>${rep.engScore}/100</b></div><div><span>Camera &amp; conduct (20%)</span><b>${rep.pres==null?'not measured':rep.pres+'/100'}</b></div><div><span>Estimated speaking level</span><b>${rep.band==null?'–':'IELTS ≈ '+rep.band.toFixed(1)}</b></div></div></div>`;
+ h+=`<div class="cols"><div class="card"><h3>Credibility topics</h3>${rep.cats.length?rep.cats.map(c=>row(c.label,c.score/10,c.score.toFixed(1))).join(''):'<p class="muted">No topic questions answered.</p>'}<p class="small muted">Out of 10. Below 4.5 on a main topic makes a resit likely.</p></div>
+ <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
+ <div class="card"><h3>Camera &amp; conduct</h3>${rep.cam?row('Eye contact',rep.cam.eye)+row('Framing',rep.cam.framing)+(rep.cam.posture!=null?row('Posture',rep.cam.posture):'')+row('In frame',rep.cam.visible)+row('Eyes up, not reading',1-rep.cam.down)+`<p class="small muted">Looking down ${pct(rep.cam.down)} of the time. Above 35% can look like reading notes.</p>`:'<p class="muted">The camera wasn’t used. Open the app file in Chrome or Edge to include eye contact, framing and posture.</p>'}</div></div>`;
+ if(rep.checks&&rep.checks.length){const img=rep.live&&S.idShot?`<img src="${S.idShot}" alt="Passport check snapshot" style="width:100%;max-width:340px;border-radius:10px;display:block;margin-top:12px">`:'';
+  h+=`<div class="card" style="margin-top:18px"><h3>Audio and identity checks</h3><ul class="flags">${rep.checks.map(c=>`<li>${c.ok?'✓':'⚠'} ${esc(c.msg)}</li>`).join('')}</ul>${img}</div>`}
+ if(rep.docSum){const d=rep.docSum;h+=`<div class="card" style="margin-top:18px"><h3>Cross-check with SOP and CV</h3>
+ ${d.match.length?`<p style="margin:8px 0">Facts in your answers that match your documents:</p><div class="fc">${d.match.slice(0,24).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="muted" style="margin:8px 0 0">None of the specific facts in your documents (employer, dates, grades) came up in your answers. Using them shows your story is consistent.</p>'}
+ ${d.conflicts?`<p style="margin:12px 0 0"><b>${d.conflicts} contradiction${d.conflicts>1?'s':''}</b> with your documents, listed under risk signals.</p>`:''}
+ ${d.checks.length?`<h4 style="margin-top:14px">Worth checking</h4><ul class="flags">${d.checks.map(c=>`<li><b>Q${c.n}:</b> ${esc(c.t)}</li>`).join('')}</ul>`:''}
+ ${d.recited.length?`<h4 style="margin-top:14px">Recited from the documents</h4><ul class="flags">${d.recited.map(x=>`<li><b>Q${x.n}:</b> about ${pct(x.v)} word for word</li>`).join('')}</ul>`:''}
+ ${!d.conflicts&&!d.checks.length&&!d.recited.length?'<p class="small muted" style="margin:12px 0 0">No contradictions or recited answers found.</p>':''}</div>`}
+ if(rep.pri.length)h+=`<div class="card" style="margin-top:18px"><h3>Fix these first</h3><ol class="flags">${rep.pri.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`;
+ if(rep.risks.length)h+=`<div class="card" style="margin-top:18px;border-color:var(--bad)"><h3>Risk signals an assessor would notice</h3><ul class="flags">${rep.risks.map(r=>`<li><b>Q${r.n}:</b> ${esc(r.t)}</li>`).join('')}</ul></div>`;
+ if(rep.mode=='live'){const lv=rep.live&&S.liveVideo;
+  h+=`<details class="card" style="margin-top:18px"><summary><b>Conversation transcript</b> <span class="muted small">(${(rep.log||[]).length} turns, ${rep.fu||0} follow-up question${rep.fu==1?'':'s'})</span></summary><div class="log" style="margin-top:12px;max-height:none">${(rep.log||[]).map(m=>`<p class="${m.who=='me'?'me':''}"><b>${m.who=='me'?'You':'Interviewer'}</b>${esc(m.text)}</p>`).join('')}</div></details>`;
+  if(lv)h+=`<div class="card" style="margin-top:18px"><h3>Recording of the whole interview</h3><video controls playsinline src="${lv.url}" style="width:100%;max-width:560px;border-radius:10px;background:#000;margin-top:10px;display:block"></video><a class="btn ghost" style="margin-top:10px" href="${lv.url}" download="live-interview.${lv.ext}">Download video</a></div>`}
+ h+=`<h3 style="margin:28px 0 6px;font-size:22px">Question by question</h3>`;
+ h+=rep.per.map((p,i)=>{const sc=p.content??0;const col=sc>=7?'var(--ok)':sc>=4.5?'var(--warn)':'var(--bad)';const vd=vids[i];
+  const ms=[p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.longP!=null?p.longP+' long pauses':'',p.fillers!=null&&p.answered?p.fillers+' fillers':'',p.cam?'eye contact '+pct(p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
+  const fb=[...p.risks.map(x=>'⚠ '+x),...p.flags,...(p.doc?p.doc.checks.map(x=>'Check: '+x):[]),...p.tips];
+  return`<details class="qa"${i==0?' open':''}><summary><span class="qn">Q${p.n}</span><span class="qtt">${esc(p.q)}</span><span class="pill" style="background:${col}">${sc.toFixed(1)}/10</span></summary><div class="qbody">
+  <div class="mrow"><span>${esc(CATS[p.cat].label)}</span>${ms.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  ${p.probes&&p.probes.length?`<div><h4>Follow-up questions</h4><ul>${p.probes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="qg"><div><h4>What you said</h4><p class="tx">${p.text?esc(p.text):'<i>No speech captured.</i>'}</p></div>
+  <div>${vd?`<h4>Recording</h4><video controls playsinline src="${vd.url}"></video><a class="btn ghost" style="margin-top:8px" href="${vd.url}" download="answer-${p.n}.${vd.ext}">Download video</a>`:''}</div></div>
+  <div><h4>Feedback</h4>${fb.length?`<ul>${fb.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="muted">A strong answer. Keep it this specific.</p>'}${p.doc&&p.doc.match.length?`<p class="small" style="margin:8px 0 0">✓ Matches your SOP or CV: ${esc(p.doc.match.join(', '))}</p>`:''}</div></div></details>`}).join('');
+ h+=`<div class="card ai" style="margin-top:22px"><h3>AI examiner marking</h3><p class="muted small" style="max-width:75ch">For a detailed, examiner-style review with a stronger sample answer for each question, ${CAP.sample?'ask the AI examiner here, or ':''}copy the marking prompt and paste it into a chat with Claude.</p>
+  <div class="btns">${CAP.sample?'<button class="btn" id="aiRun">Ask the AI examiner</button>':''}<button class="btn ghost" id="aiCopy">Copy marking prompt</button></div>
+  <p class="small" id="aiMsg"></p><div id="aiOut"></div>
+  <details style="margin-top:8px"><summary>Show the prompt</summary><textarea id="aiPrompt" readonly></textarea></details></div>`;
+ h+=`<div class="btns" style="margin-top:20px"><a class="btn" href="#interview">Practise again</a></div>`+histHTML();
+ box.innerHTML=h;
+ $('#aiPrompt').value=buildPrompt(rep,false);
+ $('#aiCopy').onclick=()=>copyText($('#aiPrompt').value);
+ if($('#aiRun'))$('#aiRun').onclick=()=>runAI(rep);
+ if(rep.ai)renderAI(rep.ai);bindHist();
+}
+function histHTML(){if(!history.length)return'';return`<h3 style="margin:30px 0 8px;font-size:22px">Past practice sessions</h3><div class="scroll"><table class="hist stack"><thead><tr><th>Date</th><th>Outcome</th><th>Score</th><th>Questions</th><th></th></tr></thead><tbody>${history.map((r,i)=>`<tr><td>${esc(r.date)}</td><td>${esc((OUT[r.outcome]||OUT.fail).label)}</td><td class="n">${r.overall}</td><td class="n">${r.n}</td><td><button class="btn ghost" data-h="${i}">Open</button></td></tr>`).join('')}</tbody></table></div><p class="small muted">Recordings stay only in the current session; past sessions keep transcripts and scores in this browser.</p>`}
+function bindHist(){document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.lastReport=history[+b.dataset.h];renderReport(S.lastReport);scrollTo(0,0)})}
+function copyText(t){const done=()=>{$('#aiMsg').textContent='Copied. Paste it into a chat with Claude.'};
+ try{navigator.clipboard.writeText(t).then(done,()=>fallback())}catch(e){fallback()}
+ function fallback(){const ta=$('#aiPrompt');ta.closest('details').open=true;ta.select();try{document.execCommand('copy');done()}catch(e){$('#aiMsg').textContent='Select the prompt below and copy it.'}}}
+function buildPrompt(rep,json){
+ const P=rep.profile||{};const F=[['Candidate',P.name],['University',P.uni],['Course',P.course],['Intake',P.intake],['Previous study',P.prev],['Work experience',P.work],['Total tuition fee (GBP)',P.fee],['Deposit paid (GBP)',P.deposit],['Sponsor and income',P.sponsor],['Accommodation plan',P.accom],['Career goal',P.career]].filter(x=>x[1]);
+ let s=`You are an experienced UK university compliance officer reviewing a recorded pre-CAS credibility interview (CAS Shield style) for ${P.uni||'a UK university'}.\n`;
+ if(F.length)s+=`\nCandidate profile, given by the candidate (check the answers for consistency with it):\n`+F.map(([k,v])=>`- ${k}: ${v}`).join('\n')+'\n';
+ if(rep.mode=='live')s+=`\nThis was a live interview with follow-up questions. Each answer below combines the candidate's replies to the main question and its follow-ups.\n`;
+ if(rep.docs)s+=`\nThe candidate's submitted documents follow. Cross-check every answer against them: flag contradictions (dates, grades, employers, roles, amounts, plans) and answers recited word for word.\n${docBlock(rep.docs)}`;
+ s+=`\nAssess it as a compliance officer would: genuine intention to study; knowledge of the course and university; reasons for choosing the UK; academic and career progression; financial understanding; accommodation and living plans; awareness of Student visa conditions; and whether the English is good enough to study (fluency and coherence, vocabulary, grammar, intelligibility). Treat vague, generic, memorised-sounding or inconsistent answers as weaknesses, and flag risk signals such as an agent choosing for the candidate, working to fund studies, intent to settle, or uncertain funding.\nThe transcripts come from automatic speech recognition, so ignore obvious recognition errors and missing punctuation. Speech and camera measurements from the practice app are included.\n\n`;
+ rep.per.forEach(p=>{s+=`Q${p.n} [${CATS[p.cat].label}] ${p.q}\n(${p.dur??'?'}s, ${p.words} words${p.wpm?', '+p.wpm+' words/min':''}${p.longP!=null?', '+p.longP+' long pauses':''}${p.cam?', eye contact '+pct(p.cam.eye)+', looking down '+pct(p.cam.down):''}${p.timedOut?', ran out of time':''})${p.probes&&p.probes.length?'\nFollow-up questions asked: '+p.probes.join(' | '):''}\nAnswer: "${p.text||'[no answer]'}"\n\n`});
+ if(json)s+=`Reply with JSON only, no other text, in exactly this shape: {"outcome":"PASS" or "RESIT" or "FAIL","overall":0-100,"summary":"two or three sentences","english_band":"estimated IELTS-style speaking band such as 6.0","criteria":[{"name":"criterion","score":0-10,"comment":"one sentence"}],"questions":[{"n":1,"score":0-10,"strength":"one sentence","improve":"one or two sentences","better_answer":"a stronger answer outline in the first person that uses only facts the candidate gave, with [brackets] where a fact is missing"}],"consistency":[{"n":1,"issue":"a contradiction with the SOP or CV, or text recited from them"}],"red_flags":["..."]}`;
+ else s+=`Give your assessment as: the likely outcome (Pass, Resit or Fail) with reasons; a score out of 100; a score out of 10 for each criterion; an estimated IELTS-style speaking band; any contradictions with the SOP or CV, or answers recited from them; then, for each question, what worked, what to improve, and a stronger answer outline in the first person that uses only the candidate's own facts, with [brackets] where a fact is missing. End with the three most important things to practise.`;
+ return s;
+}
+async function runAI(rep){
+ const btn=$('#aiRun'),msg=$('#aiMsg');btn.disabled=true;msg.textContent='The AI examiner is reading your answers…';
+ try{let val;const pr=buildPrompt(rep,true);
+  if(typeof CAP.sample.json=='function')val=await CAP.sample.json(pr,{modelTier:'default'});
+  else{const r=await CAP.sample(pr,{modelTier:'default'});const t=String(r&&r.text||'');val=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  rep.ai=val;const i=history.findIndex(h=>h.date==rep.date&&h.overall==rep.overall);if(i>=0){history[i].ai=val;store.set('history',history)}
+  msg.textContent='';renderAI(val);
+ }catch(e){msg.textContent=e&&e.code=='not_granted'?'AI marking was not allowed. Copy the prompt instead.':e&&e.code=='rate_limited'?'Too many requests just now. Try again in a minute.':'AI marking did not finish. Try again, or copy the prompt instead.'}
+ finally{btn.disabled=false}
+}
+function renderAI(v){
+ const out=$('#aiOut');if(!out||!v||typeof v!='object')return;const oc=String(v.outcome||'').toUpperCase();
+ const cons=Array.isArray(v.consistency)?v.consistency:[],crit=Array.isArray(v.criteria)?v.criteria:[],qs=Array.isArray(v.questions)?v.questions:[],rf=Array.isArray(v.red_flags)?v.red_flags:[];
+ out.innerHTML=`<div class="note" style="margin-top:12px"><b>AI examiner: ${esc(oc||'–')}${v.overall!=null?' · '+esc(v.overall)+'/100':''}${v.english_band?' · speaking ≈ '+esc(v.english_band):''}</b><p style="margin:6px 0 0">${esc(v.summary||'')}</p></div>
+ ${crit.length?'<div style="margin-top:10px">'+crit.map(c=>row(String(c.name||''),(+c.score||0)/10,(+c.score||0)+'/10')+(c.comment?`<p class="small muted" style="margin:-4px 0 8px">${esc(c.comment)}</p>`:'')).join('')+'</div>':''}
+ ${cons.length?`<h4 style="margin-top:12px">SOP and CV consistency</h4><ul class="flags">${cons.map(c=>`<li><b>Q${esc(c.n)}:</b> ${esc(c.issue)}</li>`).join('')}</ul>`:''}
+ ${rf.length?`<h4 style="margin-top:12px">Red flags</h4><ul class="flags">${rf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${qs.map(q=>`<details class="qa"><summary><span class="qn">Q${esc(q.n)}</span><span class="qtt">${esc(q.improve||'')}</span><span class="pill" style="background:var(--brand)">${esc(q.score)}/10</span></summary><div class="qbody">${q.strength?`<p><b>Worked:</b> ${esc(q.strength)}</p>`:''}${q.better_answer?`<div><h4>Stronger answer outline</h4><p class="tx">${esc(q.better_answer)}</p></div>`:''}</div></details>`).join('')}`;
+}
+
+/* ---------- Claude capabilities (only inside a Claude page) ---------- */
+if(window.claude&&typeof window.claude.use=='function'){
+ window.claude.use('sample').then(x=>{CAP.sample=x;renderAiQs();if(x)$('#lAiWrap').hidden=false;if(x&&!$('#v-results').hidden)route()}).catch(()=>{});
+ window.claude.use('tts').then(x=>{CAP.tts=x}).catch(()=>{});
+ window.claude.use('dictation').then(d=>{CAP.dictation=d;if(!d)return;
+  d.onPartial(({text})=>{const a=dictTarget;if(!a)return;a.partial=text||'';stamp(a);if(S.cur===a)renderLive(a)});
+  d.onFinal(({text})=>{const a=dictTarget;if(!a||!text)return;a.finals.push(text);a.partial='';stamp(a);if(S.cur===a)renderLive(a)})}).catch(()=>{});
+}
+
+/* ---------- start ---------- */
+$('#modText').value=modText;renderLog();bindSettings();bindProfile();bindDocs();renderDocFacts();renderAiQs();renderModule();renderChips(null);renderChecklist();
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+if(window.claude&&typeof window.claude.use=='function'){const n=$('#envNote');n.hidden=false;n.textContent='Inside this Claude page the camera and microphone are usually blocked. Try the camera button; if it fails, practise here without the camera and use AI examiner marking, or open the downloaded app file in Chrome or Edge for the full camera check.';$('#btnBegin').disabled=false;$('#btnBegin').textContent='Begin without camera'}
+else if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){const n=$('#envNote');n.hidden=false;n.textContent='This browser cannot turn speech into text. Use Chrome or Edge for transcripts; otherwise you can type your answers.'}
+route();
+}
+</script>
+</body>
+</html>
