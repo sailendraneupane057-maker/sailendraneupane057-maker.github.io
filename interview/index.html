@@ -236,7 +236,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 <div class="wrap">
   <h2 style="font-size:32px">Question module</h2>
-  <p class="muted" style="max-width:70ch">Paste your questions or upload a file. One question per line works. You can add a topic, timings and key points with <code>|</code> separators. The interview starts with an audio check and a passport declaration, then picks a random mix across every topic: by default 16 questions, about 18 prompts in all, like the real one.</p>
+  <p class="muted" style="max-width:70ch">Paste your questions or upload a file. One question per line works. You can add a topic, timings and key points with <code>|</code> separators. The interview starts with an audio check and a passport declaration, then picks a random mix across every topic: by default 16 questions, about 18 prompts in all, like the real one. Questions marked “Always asked” (living costs, part-time work, visa refusal, accommodation) are in every interview.</p>
   <div class="g2">
     <div>
       <textarea id="modText" spellcheck="false" aria-label="Question module"></textarea>
@@ -247,7 +247,10 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       </div>
       <p class="small" id="modMsg" style="margin:10px 0 0"></p>
       <details style="margin-top:10px"><summary>Accepted formats</summary>
-<pre class="small">Plain lines:
+<pre class="small">Always ask a question: start its line with !
+!Visa | Have you ever received a visa refusal?
+
+Plain lines:
 Why have you chosen York St John University?
 
 With topic, prep seconds, answer seconds and key points:
@@ -266,11 +269,11 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
         <label class="f">Questions, plus the 2 checks<select id="sCount"><option value="0">All loaded</option><option>10</option><option>12</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>22</option><option>25</option></select></label>
         <label class="f">Order<select id="sOrder"><option value="cover">Random, cover every topic</option><option value="seq">As listed</option></select></label>
         <label class="f">Reading time before recording (s)<input type="number" id="sPrep" min="0" max="120" step="5"></label>
-        <label class="f">Answer time<select id="sAns"><option value="0">By topic, 30 s to 1 min 45 (3 min for multi-part)</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1 min 30</option><option value="105">1 min 45</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
+        <label class="f">Answer time<select id="sAns"><option value="0">By question, 30 s to 1 min 10 (like CAS Shield)</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="70">1 min 10</option><option value="90">1 min 30 (practice)</option><option value="120">2 minutes (practice)</option></select></label>
         <label class="f wide">Mode<select id="sMode"><option value="strict">Strict: one take, like the real recording</option><option value="practice">Practice: allow redoing a question</option></select></label>
         <label class="f wide">Interviewer voice<select id="sVoice"><option value="">Best British voice available</option></select></label>
         <label class="f">Voice speed<select id="sRate"><option value="0.85">Slow</option><option value="0.95">Normal</option><option value="1.05">Brisk</option></select></label>
-        <label class="f">Read questions aloud<select id="sRead"><option value="1">Yes</option><option value="0">No, on screen only</option></select></label>
+        <label class="f">Read questions aloud<select id="sRead"><option value="0">No, on screen only (like CAS Shield)</option><option value="1">Yes</option></select></label>
         <label class="f wide">Live feedback while answering<select id="sRt"><option value="1">Show camera eye contact, pace, um/uh and pauses</option><option value="0">Hide, like the real interview</option></select></label>
         <label class="f wide">Start with the audio check and passport declaration<select id="sId"><option value="1">Yes, as in CAS Shield</option><option value="0">No</option></select></label>
       </div>
@@ -379,7 +382,8 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
       <li>York St John may ask offer holders to complete a pre-CAS interview or questionnaire through Enroly CAS Shield before issuing a CAS.</li>
       <li>It is recorded, not live, in English, and also assesses your spoken English. York St John says it is not a test: speak naturally and don't memorise answers.</li>
       <li>Expect about 17 to 18 prompts. The first two are checks: reading a short sentence to test the audio, then holding up your passport while reading a declaration.</li>
-      <li>Each question stays on screen for about 30 seconds before recording starts. Most answers get 30 seconds to 1 minute 45 (longer for course, university and finance; up to 3 minutes for broad questions). There is one take per question.</li>
+      <li>Questions are not read out: each one is shown on screen for 15 seconds, then recording starts. Answers get between 30 seconds and 1 minute 10 seconds. There is one take per question.</li>
+      <li>Some questions come up in almost every interview: your living costs, part-time work, any visa refusal, and where you will live (location, rent, distance and travel). This app always asks them.</li>
       <li>Topics at York St John: the university, its facilities and teaching resources, the city, housing and travel plans, why this course, your background, career plans, and how you will pay fees, living costs and accommodation. Visa rules can come up too. A random, unrelated question may appear to catch scripted answers.</li>
       <li>University staff watch the recording. Outcomes are usually pass, resit (for borderline answers, sometimes on one topic only) or reject.</li>
       <li>English is judged informally: if you can't be understood, that counts against your credibility.</li>
@@ -412,7 +416,7 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
       <li>Speak in your own words. Memorised paragraphs sound flat and assessors notice.</li>
       <li>Know your numbers: fee, deposit, balance, living costs, who pays and from what income.</li>
       <li>Link the course to your past study and to a real job back home.</li>
-      <li>Use the 30 seconds of reading time to plan two or three points. Course, university and finance questions get the most time, so use it: a direct answer, then reasons and facts.</li>
+      <li>Use the 15 seconds of reading time to pick two or three points. With at most 1 minute 10 to answer, start with the direct answer, then one reason and one fact.</li>
       <li>Know the money rules: for the York campus, £1,136 a month for 9 months (£10,224) on top of the first-year fee, held for 28 consecutive days, and a deposit of 50% of the first-year fee.</li>
     </ul></div>
   </div>
@@ -456,10 +460,12 @@ function updateFacts(f,text){if(!f)return;const n=norm(text);
  else if(/\b(will|plan to|planning to|want to|going to|would like to)\b.{0,20}\b(work|part time)\b/.test(n))f.work=true}
 const SIMSTOP=new Set('what your have will this that with from about would which there their they them been does into when where also some more most than were could should while those these after before being doing make made'.split(' '));
 const simWords=t=>new Set(words(t).filter(w=>w.length>3&&!SIMSTOP.has(w)));
+const THEMES=[/part[- ]?time|work(ing)? (in the uk|while)|planning to work|secure a .{0,20}job|job in the uk|studies and (a )?job/i,/refus|reject/i,/family members|spouse|partner, or child/i,/where will you (stay|live)|describe (the|your) accommodation|accommodation you.?ve chosen/i,/living costs?\b|living expenses/i];
+const sameTheme=(a,b)=>THEMES.some(t=>t.test(a)&&t.test(b));
 function similarQ(a,b){const A=simWords(a),B=simWords(b);if(A.size<2||B.size<2)return false;let i=0;for(const w of A)if(B.has(w))i++;return i>=3&&i/(A.size+B.size-i)>=0.5}
 function adaptQ(q,used,facts){
- if(!facts||!facts.noWork||!PRESUME_WORK.test(q.text))return q;
- const pool=QUESTIONS.filter(x=>!PRESUME_WORK.test(x.text)&&!used.some(u=>u.id===x.id||similarQ(u.text,x.text))),alt=shuffle(pool.filter(x=>x.cat==q.cat))[0]||shuffle(pool)[0];
+ if(q.fixed||!facts||!facts.noWork||!PRESUME_WORK.test(q.text)||/^(are|do|will|have) you (looking|planning|intend|going|thinking)/i.test(q.text))return q;
+ const pool=QUESTIONS.filter(x=>!PRESUME_WORK.test(x.text)&&!used.some(u=>u.id===x.id||similarQ(u.text,x.text)||sameTheme(u.text,x.text))),alt=shuffle(pool.filter(x=>x.cat==q.cat))[0]||shuffle(pool)[0];
  return alt?Object.assign({},alt):null}
 const RISKS=[
  [/\b(agent|agency|consultancy|consultant|counsellor|counselor)\b.{0,40}\b(suggest|chose|choose|told|recommend|select|decid)/,'An agent or consultancy chose for you. Assessors want to hear that you researched and chose it yourself.'],
@@ -488,6 +494,7 @@ function normCat(c){c=String(c||'').toLowerCase().trim();if(!c)return '';
 /* ---------- question module ---------- */
 const SAMPLE=`# YSJU probable pre-CAS questions (updated bank)
 # Format: Topic | Question. Topics: Background, Course, University, UK, Career, Finance, Living, Visa, General
+# Lines starting with ! are asked in every interview: living costs, part-time work, visa refusal, accommodation.
 # Introduction
 General | Describe yourself in three (3) words.
 Background | How would you like to introduce yourself?
@@ -579,7 +586,7 @@ Course | How do you think your course will help you achieve your career goals?
 Course | What are you most looking forward to learning in your course? What key skills do you expect to gain from your studies?
 Course | What aspects of the curriculum and structure of your course appeal to you the most? How will you manage your time for classes, homework, and other responsibilities?
 # Accommodation
-Living | Where will you stay? Describe your accommodation, rent, distance to the university, travel details, etc.
+!Living | Where will you stay? Describe your accommodation, rent, distance to the university, travel details, etc.
 Living | What type of accommodation are you planning to live in while studying at the university?
 Living | What steps have you taken to ensure your chosen accommodation is within your budget and can be financially managed during your studies?
 Living | How do you plan to commute between your accommodation and the university campus or other important locations?
@@ -616,7 +623,7 @@ Visa | Are you familiar with the work rules for international students in the UK
 # Financial Support
 Finance | Can you explain how you have saved or prepared financially for your studies in the UK, including any savings or family contributions?
 Finance | Have you researched the UKVI financial requirements for international students? If so, how have you ensured you meet these requirements?
-Finance | Have you researched the living costs near your university and how has this affected your budget?
+!Finance | Have you researched the living costs near your university and how has this affected your budget?
 Finance | Discuss the primary sources of funding you will use to support your studies and living expenses.
 Finance | How do you plan to cover any unexpected expenses that may arise during your time at the university?
 Finance | How have you budgeted for your living expenses, including accommodation, transportation, food, and other day-to-day costs?
@@ -662,7 +669,7 @@ Career | What types of jobs or industries interest you after graduation?
 Career | What are the biggest challenges to achieving your career goals, and how will you overcome them?
 # Extra Questions
 Background | When was your last education qualification completed and what have you been doing professionally since?
-Visa | Have you ever received a visa refusal? If so, please explain why?
+!Visa | Have you ever received a visa refusal? If so, please explain why?
 General | Do you have any known health conditions that may affect your ability to study with us?
 General | How do you believe your UK study experience will differ from studying in your home country?
 General | How have you used your teachers' advice to improve in school?
@@ -753,7 +760,7 @@ Visa | What have you researched about part-time jobs and related rules in the UK
 Career | How will you stay informed about changes in your industry's job market?
 General | What advice would you give to your 15-year-old self based on what you know now? If you could become an expert in any field instantly, what would it be?
 General | How do you plan to use your time in the UK for both academic and personal growth? What types of food do you like, and are there any British dishes you are eager to try? What places in the UK do you plan to visit during breaks, and why do they interest you?
-Visa | Are you looking to get a part-time job while studying in the UK?
+!Visa | Are you looking to get a part-time job while studying in the UK?
 Finance | How did the costs of tuition and living influence your choice of course and university?
 General | Are there any role models who have inspired your career choices?
 General | There might be only 2 days in a week to attend your classes, how do you plan to spend the rest of the days when you are free?
@@ -767,23 +774,23 @@ function splitCSV(line){const out=[];let cur='',q=false;for(let i=0;i<line.lengt
 function parseModule(raw){
  raw=String(raw||'').trim();if(!raw)return [];let items=[];
  if(raw[0]=='['||raw[0]=='{'){let j=JSON.parse(raw);if(!Array.isArray(j))j=j.questions||j.items||j.module||[];
-  items=j.map(o=>typeof o=='string'?{text:o}:{text:o.question||o.q||o.text||'',cat:o.category||o.topic||o.cat,prep:+o.prep||+o.prepare||+o.prep_time||0,ans:+o.answer||+o.time||+o.answer_time||+o.answerTime||0,kw:toArr(o.keywords||o.key_points||o.points||o.keyPoints)});}
+  items=j.map(o=>typeof o=='string'?{text:o}:{fixed:!!(o.fixed||o.always),text:o.question||o.q||o.text||'',cat:o.category||o.topic||o.cat,prep:+o.prep||+o.prepare||+o.prep_time||0,ans:+o.answer||+o.time||+o.answer_time||+o.answerTime||0,kw:toArr(o.keywords||o.key_points||o.points||o.keyPoints)});}
  else{const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
   if(lines.length&&/question/i.test(lines[0])&&lines[0].includes(',')&&!lines[0].includes('|')){const h=splitCSV(lines[0]).map(x=>x.toLowerCase());const ix=k=>h.findIndex(x=>x.includes(k));
    const iq=ix('question'),ic=Math.max(ix('categ'),ix('topic')),ip=ix('prep'),ia=Math.max(ix('answer'),ix('time')),ik=Math.max(ix('key'),ix('point'));
    for(const l of lines.slice(1)){const c=splitCSV(l);items.push({text:c[iq]||'',cat:ic>=0?c[ic]:'',prep:ip>=0?+c[ip]||0:0,ans:ia>=0&&ia!==iq?+c[ia]||0:0,kw:ik>=0?toArr(c[ik]):[]})}}
-  else for(let l of lines){l=l.replace(/^(q(uestion)?\s*\d+\s*[:.)-]|\d+\s*[.)]|[-*•])\s*/i,'');const p=l.split('|').map(s=>s.trim());
-   if(p.length==1){items.push({text:p[0]});continue}
+  else for(let l of lines){let fixed=false;if(l.startsWith('!')){fixed=true;l=l.slice(1).trim()}l=l.replace(/^(q(uestion)?\s*\d+\s*[:.)-]|\d+\s*[.)]|[-*•])\s*/i,'');const p=l.split('|').map(s=>s.trim());
+   if(p.length==1){items.push({text:p[0],fixed});continue}
    const firstIsCat=normCat(p[0])&&p[0].length<=25&&(p[1]||'').length>p[0].length;
-   if(firstIsCat)items.push({cat:p[0],text:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4])});
-   else items.push({text:p[0],cat:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4])});}}
- return items.filter(i=>i.text&&i.text.length>3).map((i,n)=>({id:n+1,text:String(i.text).trim(),cat:normCat(i.cat)||detectCat(i.text),prep:i.prep||0,ans:i.ans||0,kw:i.kw||[]}));
+   if(firstIsCat)items.push({cat:p[0],text:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4]),fixed});
+   else items.push({text:p[0],cat:p[1],prep:+p[2]||0,ans:+p[3]||0,kw:toArr(p[4]),fixed});}}
+ return items.filter(i=>i.text&&i.text.length>3).map((i,n)=>({id:n+1,text:String(i.text).trim(),cat:normCat(i.cat)||detectCat(i.text),prep:i.prep||0,ans:i.ans||0,kw:i.kw||[],fixed:!!i.fixed}));
 }
 
 /* ---------- state ---------- */
-const DEF={count:16,order:'cover',prep:30,ans:0,mode:'strict',voice:'',rate:0.95,read:1,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:''};
-let settings=Object.assign({},DEF,store.get('settings.v3',{}));
-let modText=store.get('moduleText.v3',SAMPLE);
+const DEF={count:16,order:'cover',prep:15,ans:0,mode:'strict',voice:'',rate:0.95,read:0,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:''};
+let settings=Object.assign({},DEF,store.get('settings.v4',{}));
+let modText=store.get('moduleText.v4',SAMPLE);
 let QUESTIONS=[];try{QUESTIONS=parseModule(modText)}catch(e){QUESTIONS=parseModule(SAMPLE)}
 let profile=Object.assign({uni:'York St John University'},store.get('profile',{}));
 let history=store.get('history',[]);
@@ -806,15 +813,15 @@ function renderModule(){
  $('#modCount').textContent=QUESTIONS.length+' questions loaded';
  const counts={};QUESTIONS.forEach(q=>counts[q.cat]=(counts[q.cat]||0)+1);
  $('#modTable').innerHTML='<thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Prep</th><th>Answer</th><th>Key points</th></tr></thead><tbody>'+
-  QUESTIONS.map(q=>`<tr><td class="n">${q.id}</td><td>${esc(CATS[q.cat].short)}</td><td>${esc(q.text)}</td><td class="n">${q.prep||settings.prep}s</td><td class="n">${ansFor(q)}s</td><td>${esc(q.kw.join(', '))}</td></tr>`).join('')+'</tbody>';
+  QUESTIONS.map(q=>`<tr><td class="n">${q.id}</td><td>${esc(CATS[q.cat].short)}</td><td>${q.fixed?'<b>Always asked:</b> ':''}${esc(q.text)}</td><td class="n">${q.prep||settings.prep}s</td><td class="n">${ansFor(q)}s</td><td>${esc(q.kw.join(', '))}</td></tr>`).join('')+'</tbody>';
  const n=settings.count>0?Math.min(settings.count,QUESTIONS.length):QUESTIONS.length;
  const missing=CORE.filter(c=>!counts[c]).map(c=>CATS[c].short);
- const em=estMin(n),ck=+settings.idcheck?2:0;$('#sessInfo').textContent=`${ck?'2 checks + ':''}${n} questions (${n+ck} prompts), about ${em[0]}–${em[1]} minutes · ${settings.prep}s to read each question · answers ${settings.ans>0?'up to '+settings.ans+'s':'30s to 1m45 by topic'} · ${settings.mode=='strict'?'one take per question':'redo allowed'}${missing.length?' · no '+missing.join(', ')+' questions loaded':''}${DOCF?' · answers cross-checked with your SOP/CV':''}`;
+ const em=estMin(n),ck=+settings.idcheck?2:0;$('#sessInfo').textContent=`${ck?'2 checks + ':''}${n} questions (${n+ck} prompts), about ${em[0]}–${em[1]} minutes · ${settings.prep}s to read each question · answers ${settings.ans>0?'up to '+settings.ans+'s':'30s to 1m10 by question'} · ${settings.mode=='strict'?'one take per question':'redo allowed'}${missing.length?' · no '+missing.join(', ')+' questions loaded':''}${DOCF?' · answers cross-checked with your SOP/CV':''}`;
 }
 function applyModule(text,src){
  let q;try{q=parseModule(text)}catch(e){$('#modMsg').textContent='Could not read that: '+e.message;return}
  if(!q.length){$('#modMsg').textContent='No questions found. Put one question per line.';return}
- QUESTIONS=q;modText=text;store.set('moduleText.v3',text);$('#modText').value=text;
+ QUESTIONS=q;modText=text;store.set('moduleText.v4',text);$('#modText').value=text;
  $('#modMsg').textContent=`Loaded ${q.length} questions${src?' from '+src:''}.`;renderModule();
 }
 $('#modApply').onclick=()=>applyModule($('#modText').value);
@@ -823,7 +830,7 @@ $('#modFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fi
 function bindSettings(){
  const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',lTopic:'liveTopic'};
  for(const [id,k] of Object.entries(map)){const el=$('#'+id);el.value=String(settings[k]);
-  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v3',settings);renderModule()}}}
+  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v4',settings);renderModule()}}}
 
 /* ---------- profile ---------- */
 function bindProfile(){const f=$('#pf');for(const el of f.elements){if(!el.name)continue;el.value=profile[el.name]??'';el.oninput=()=>{profile[el.name]=el.value;store.set('profile',profile)}}f.onsubmit=e=>e.preventDefault()}
@@ -1082,7 +1089,7 @@ function renderRT(){const el=$('#rt'),a=S.cur;if(!a||S.phase!='answer'||!+settin
  const v=a.vis,f=Math.max(v.face,1),u=a.au,W=words(a.finals.join(' ')+' '+(a.partial||'')).length,sp=(u.first!=null&&u.last!=null?(u.last-u.first)/1000:0)+(a.speakMs||0)/1000,wpm=sp>5?Math.round(W/(sp/60)):null;
  el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/uh <b>${u.fill||0}</b></span><span>Pauses <b>${u.pauses||0}</b></span>`}
 setInterval(renderRT,500);
-window.__pcic={AU,get cur(){return S.cur},get calib(){return calib},gazeClass:g=>gazeClass(g)};
+window.__pcic={AU,get qs(){return S.qs},get cur(){return S.cur},get calib(){return calib},gazeClass:g=>gazeClass(g)};
 /* ---------- recording ---------- */
 function startRecording(a){if(!stream||!window.MediaRecorder)return;try{
  const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
@@ -1093,26 +1100,26 @@ function startRecording(a){if(!stream||!window.MediaRecorder)return;try{
 function stopRecording(a){try{if(a.mr&&a.mr.state!='inactive')a.mr.stop()}catch(e){}}
 
 /* ---------- interview flow ---------- */
-function pickQuick(n,topic){let pool=topic=='docs'?docQuestions(true):QUESTIONS.filter(q=>!topic||q.cat==topic);if(!pool.length)pool=[...QUESTIONS];pool=shuffle([...pool]);const out=[];for(const x of pool){if(out.length>=n)break;if(!out.some(p=>similarQ(p.text,x.text)))out.push(x)}return out}
+function pickQuick(n,topic){let pool=topic=='docs'?docQuestions(true):QUESTIONS.filter(q=>!topic||q.cat==topic);if(!pool.length)pool=[...QUESTIONS];pool=shuffle([...pool]);const out=[];for(const x of pool){if(out.length>=n)break;if(!out.some(p=>similarQ(p.text,x.text)||sameTheme(p.text,x.text)))out.push(x)}return out}
 const MIX={course:3,university:3,uk:3,career:3,finance:3,living:2.5,visa:2,general:2,background:1.5},MIX_ORDER=['finance','course','university','uk','career','living','visa','general','background'];
 function pickQuestions(cnt){
  const C=cnt??settings.count;
  const pool=[...QUESTIONS],dq=shuffle(docQuestions());
  if(!(C>0))return[...pool,...dq.slice(0,3)];
- const n=Math.min(C,pool.length+dq.length),nd=Math.min(dq.length,n>=20?3:n>=10?2:1),m=Math.min(n-nd,pool.length);
- if(settings.order=='seq')return[...pool.slice(0,m),...dq.slice(0,nd)];
- const by={};shuffle(pool).forEach(q=>(by[q.cat]=by[q.cat]||[]).push(q));
+ const fx=pool.filter(q=>q.fixed),rest=pool.filter(q=>!q.fixed),n=Math.min(C,pool.length+dq.length),nd=Math.min(dq.length,n>=20?3:n>=10?2:1),fxn=Math.min(fx.length,n),m=Math.max(0,Math.min(n-nd-fxn,rest.length));
+ if(settings.order=='seq')return[...fx.slice(0,fxn),...rest.slice(0,m),...dq.slice(0,nd)];
+ const by={};shuffle(rest).forEach(q=>(by[q.cat]=by[q.cat]||[]).push(q));
  const cats=[...MIX_ORDER.filter(c=>by[c]),...Object.keys(by).filter(c=>!MIX_ORDER.includes(c))],w=c=>MIX[c]||1,W=cats.reduce((t,c)=>t+w(c),0),q={};
  cats.forEach(c=>q[c]=Math.min(by[c].length,Math.max(1,Math.floor(m*w(c)/W))));
  const tot=()=>cats.reduce((t,c)=>t+q[c],0);let g=0;
  while(tot()<m&&g++<2000){const c=cats[(g-1)%cats.length];if(q[c]<by[c].length)q[c]++}
  while(tot()>m&&g++<4000){const c=[...cats].sort((a,b)=>w(a)-w(b)||cats.indexOf(b)-cats.indexOf(a)).find(c=>q[c]>0);q[c]--}
- const pick=[];for(const c of cats){let k=0;for(const x of by[c]){if(k>=q[c])break;if(pick.some(p=>similarQ(p.text,x.text)))continue;pick.push(x);k++}}pick.push(...dq.slice(0,nd));
+ const pick=fx.slice(0,fxn);for(const c of cats){let k=0;for(const x of by[c]){if(k>=q[c])break;if(pick.some(p=>similarQ(p.text,x.text)||sameTheme(p.text,x.text)))continue;pick.push(x);k++}}pick.push(...dq.slice(0,nd));
  return pick.sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
 }
 const secs=x=>x<120?x+' seconds':Math.round(x/6)/10+' minutes';
-const ANS_BY_CAT={course:105,university:105,finance:105,uk:90,career:90,living:75,background:60,visa:60,general:45};
-function ansFor(q){if(q.ans)return q.ans;if(settings.ans>0)return settings.ans;let t=ANS_BY_CAT[q.cat]||75;if((String(q.text).match(/\?/g)||[]).length>=2)t=Math.min(180,t+60);return t}
+const ANS_BY_CAT={course:70,university:70,finance:70,uk:60,career:60,living:60,background:50,visa:45,general:30};
+function ansFor(q){if(q.ans)return q.ans;if(settings.ans>0)return settings.ans;let t=ANS_BY_CAT[q.cat]||60;if((String(q.text).match(/\?/g)||[]).length>=2)t=Math.min(70,t+15);return t}
 const estMin=(n,qs)=>{const qq=(qs||[]).filter(q=>!q.kind),avg=qq.length?qq.reduce((t,q)=>t+ansFor(q),0)/qq.length:settings.ans>0?settings.ans:88,ck=+settings.idcheck?110:0;
  return[Math.round((n*(settings.prep+avg*0.6+6)+ck)/60),Math.round((n*(settings.prep+avg*0.9+6)+ck)/60)]};
 function checkSteps(){const nm=String(profile.name||'').trim(),uni=profile.uni||'the university',out=[];
@@ -1143,7 +1150,8 @@ async function begin(opts){opts=opts&&opts.n?opts:{};
  $('#qn').textContent='–';$('#qt').textContent=S.qs.length;$('#qcat').textContent='Welcome';$('#qtext').textContent='Welcome to your practice interview.';$('#qread').hidden=true;renderDots();
  $('#btnAnswer').hidden=true;$('#btnFinish').hidden=true;$('#btnRedo').hidden=true;drawTimer(0,1,'Listen','var(--brand)');
  const ck=S.qs.length-nq;
- await speak(opts.n?`Quick practice: ${nq} question${nq>1?'s':''}. Each one is shown for ${secs(settings.prep)} before recording starts. Look at the camera and speak naturally.`:`Welcome to your practice pre-CAS interview. There are ${S.qs.length} steps: ${ck?(ck==2?'an audio check and an identity check, then ':'an audio check, then '):''}${nq} questions. Each question is shown on screen for ${secs(settings.prep)} before recording starts. ${settings.ans>0?'You then have up to '+secs(settings.ans)+' to answer.':'Answer times depend on the question, from 30 seconds to about 2 minutes, and the timer is on screen.'} You get one take for each answer. Look at the screen and speak naturally.`);
+ const introTxt=opts.n?`Quick practice: ${nq} question${nq>1?'s':''}. Each one is shown for ${secs(settings.prep)} before recording starts. Look at the camera and speak naturally.`:`Welcome to your practice pre-CAS interview. There are ${S.qs.length} steps: ${ck?(ck==2?'an audio check and an identity check, then ':'an audio check, then '):''}${nq} questions. Each question is shown on screen for ${secs(settings.prep)} before recording starts. ${settings.ans>0?'You then have up to '+secs(settings.ans)+' to answer.':'Answer times depend on the question, from 30 seconds to 1 minute 10 seconds, and the timer is on screen.'} You get one take for each answer. Look at the screen and speak naturally.`;
+ if(+settings.read)await speak(introTxt);else{$('#qtext').textContent=introTxt;await new Promise(res=>runTimer(opts.n?4:8,'Starting in','var(--brand)',res))}
  if(tk!==S.token)return;askQuestion();
 }
 async function askQuestion(){
