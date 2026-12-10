@@ -166,7 +166,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 
     <div class="card" id="pDone" hidden>
       <h2>Marking your interview…</h2>
-      <p class="muted">Collecting the last words and camera readings, then building your report.</p>
+      <p class="muted">Collecting the last words and camera readings, checking grammar, then building your report.</p>
     </div>
   </aside>
 </div>
@@ -274,6 +274,7 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
         <label class="f wide">Interviewer voice<select id="sVoice"><option value="">Best British voice available</option></select></label>
         <label class="f">Voice speed<select id="sRate"><option value="0.85">Slow</option><option value="0.95">Normal</option><option value="1.05">Brisk</option></select></label>
         <label class="f">Read questions aloud<select id="sRead"><option value="0">No, on screen only (like CAS Shield)</option><option value="1">Yes</option></select></label>
+        <label class="f wide">Online grammar check<select id="sLt"><option value="1">On: answers are also sent to LanguageTool’s free checker</option><option value="0">Off: built-in grammar rules only</option></select></label>
         <label class="f wide">Live feedback while answering<select id="sRt"><option value="1">Show camera eye contact, pace, um/uh and pauses</option><option value="0">Hide, like the real interview</option></select></label>
         <label class="f wide">Start with the audio check and passport declaration<select id="sId"><option value="1">Yes, as in CAS Shield</option><option value="0">No</option></select></label>
       </div>
@@ -396,6 +397,7 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
       <tr><td>Camera and conduct</td><td class="n">20%</td><td>Eye contact with the screen, framing and distance, upright posture, staying in frame. Looking down often, glancing aside or a second face are flagged.</td></tr>
       </tbody></table></div>
       <p class="small muted">Practice outcome: 70 or more with no weak topic and no risk signal is a likely pass; 55 to 69, or a weak topic, is borderline (resit likely); below 55 is a likely fail. A second person in frame or leaving the camera is marked as a conduct failure.</p>
+      <p class="small muted">Deductions come off the overall score: 0.5 for each um/uh/hmm (up to 10), 1 for each pause of 1.5–3 seconds and 2 for longer ones (up to 10), 1 for each slow start over 5 seconds (up to 5) and 1 for each grammar mistake (up to 15).</p>
       <p class="small muted">If you add an SOP and CV on the Candidate tab, every answer is also checked against them. A contradiction (a different GPA or years of experience, for example) counts as a risk signal, and answers recited word for word are flagged.</p>
       <p class="small muted">These are automated estimates to guide practice, not an official decision. People mark the real interview.</p>
     </div>
@@ -788,7 +790,7 @@ function parseModule(raw){
 }
 
 /* ---------- state ---------- */
-const DEF={count:16,order:'cover',prep:15,ans:0,mode:'strict',voice:'',rate:0.95,read:0,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:''};
+const DEF={count:16,order:'cover',prep:15,ans:0,mode:'strict',voice:'',rate:0.95,read:0,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:'',lt:1};
 let settings=Object.assign({},DEF,store.get('settings.v4',{}));
 let modText=store.get('moduleText.v4',SAMPLE);
 let QUESTIONS=[];try{QUESTIONS=parseModule(modText)}catch(e){QUESTIONS=parseModule(SAMPLE)}
@@ -828,9 +830,9 @@ $('#modApply').onclick=()=>applyModule($('#modText').value);
 $('#modSample').onclick=()=>applyModule(SAMPLE,'the YSJU question bank');
 $('#modFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyModule(String(r.result),f.name);r.readAsText(f);e.target.value=''};
 function bindSettings(){
- const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',lTopic:'liveTopic'};
+ const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',sLt:'lt',lTopic:'liveTopic'};
  for(const [id,k] of Object.entries(map)){const el=$('#'+id);el.value=String(settings[k]);
-  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v4',settings);renderModule()}}}
+  el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt','lt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v4',settings);renderModule()}}}
 
 /* ---------- profile ---------- */
 function bindProfile(){const f=$('#pf');for(const el of f.elements){if(!el.name)continue;el.value=profile[el.name]??'';el.oninput=()=>{profile[el.name]=el.value;store.set('profile',profile)}}f.onsubmit=e=>e.preventDefault()}
@@ -908,12 +910,12 @@ function audioFrame(x,sr){
  const stable=f0>0&&AU.prevF0>0&&Math.abs(f0-AU.prevF0)/AU.prevF0<0.06&&flux<4.5;
  if(stable){AU.stableMs+=ms;AU.gap=0}
  else if(AU.stableMs>0&&AU.gap==0&&f0>0){AU.gap=1;AU.stableMs+=ms}
- else{if(AU.stableMs>=330&&AU.stableMs<=3500)fillerEvent(AU.stableMs,AU.prevF0);AU.stableMs=0;AU.gap=0}
+ else{if(AU.stableMs>=270&&AU.stableMs<=3500)fillerEvent(AU.stableMs,AU.prevF0);AU.stableMs=0;AU.gap=0}
  AU.prevF0=f0;
  const a=S.cur;if(a&&S.phase=='answer'){const u=a.au,t=performance.now()-a.t0;u.n++;
   if(speech){u.voiced+=ms;u.lvl+=db;u.lvlN++;
    if(u.first==null){u.first=t;u.segs=1}
-   else if(u.run>=450){u.segs++;if(u.run>=1000)u.pauses++;if(u.run>=2500)u.longP++;u.maxSil=Math.max(u.maxSil,u.run)}
+   else if(u.run>=450){u.segs++;if(u.run>=1000)u.pauses++;if(u.run>=1500)u.pl.push(Math.round(u.run));if(u.run>=2500)u.longP++;u.maxSil=Math.max(u.maxSil,u.run)}
    u.run=0;u.last=t}
   else u.run+=ms}
 }
@@ -1096,7 +1098,7 @@ function stopRecognition(a){
 
 function testSpeech(){
  const out=$('#spTest');if(S.spTest)return;out.textContent='Listening for 6 seconds. Say: “Testing, one, two, three.”';speechErr='';
- const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0}};S.spTest=t;
+ const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0,pl:[]}};S.spTest=t;
  startRecognition(t);
  setTimeout(()=>{stopRecognition(t);setTimeout(()=>{mergePartial(t);const heard=t.finals.join(' ').trim();S.spTest=null;
   if(heard){speechOk=true;speechErr='';out.textContent=`Speech-to-text works (${t.rk=='dict'?'Claude dictation':'browser speech service'}). Heard: “${heard}”`}
@@ -1146,7 +1148,7 @@ function checkSteps(){const nm=String(profile.name||'').trim(),uni=profile.uni||
  if(camOn)out.push({kind:'id',cat:'check',label:'Identity check',text:'Identity check. Hold the photo page of your passport next to your face, facing the camera, and read this declaration aloud.',read:`I confirm that I am ${nm||'the person named in this passport'}, that I am answering these questions myself without any help or notes, and that everything I say is true.`,prep:15,ans:40});
  return out.map((q,i)=>Object.assign({id:'c'+(i+1),kw:[],src:''},q));}
 function newAnswer(q){return{qid:q.id,q:q.text,cat:q.cat,kw:q.kw,src:q.src||'',kind:q.kind||'',read:q.read||'',idSeen:0,shot:null,shotLate:null,limit:ansFor(q),finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',
- au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0},
+ au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0,pl:[]},
  vis:{n:0,face:0,multi:0,centred:0,dist:0,look:0,cam:0,scr:0,away:0,down:0,smile:0,sideRun:0,sideHit:false,sideEv:0,move:0,pn:0,pok:0,ln:0,lok:0},video:null,t0:0,t1:0}}
 function qnote(t){$('#qnote').textContent=t||''}
 function show(p){for(const id of ['pSetup','pQ','pDone'])$('#'+id).hidden=id!==p}
@@ -1208,6 +1210,7 @@ async function finish(){
  const ans=S.answers.filter(Boolean);
  for(const a of ans)mergePartial(a);
  const idA=ans.find(a=>a.kind=='id');S.idShot=idA?(idA.shot||idA.shotLate):null;
+ await grammarAll(ans.filter(a=>!a.kind));
  const rep=buildReport(ans);S.videos=ans.filter(a=>!a.kind).map(a=>a.video?{url:a.video,ext:a.vext}:null);rep.live=true;S.lastReport=rep;
  const saved=JSON.parse(JSON.stringify(rep));delete saved.live;history.unshift(saved);history=history.slice(0,20);store.set('history',history);
  S.phase='setup';show('pSetup');$('#btnBegin').disabled=false;$('#btnBegin').textContent=camOn?'Calibrate & begin interview':'Begin without camera';$('#btnCam').disabled=camOn;
@@ -1433,6 +1436,7 @@ async function liveFinish(){
  const done=L.answers.filter(a=>a.t1);
  S.phase='setup';$('#lStart').hidden=false;$('#lStart').disabled=false;['#lN','#lFu','#lAi'].forEach(x=>$(x).disabled=false);lStatus('idle','Ready');L.fin=false;
  if(!done.length){$('#lSay').textContent='The interview ended before any answers were recorded.';return}
+ await grammarAll(done);
  const rep=buildReport(done);rep.mode='live';rep.log=L.log.slice();rep.fu=done.reduce((t,a)=>t+(a.probes||[]).length,0);rep.live=true;
  S.videos=[];S.liveVideo=L.rec&&L.rec.video?{url:L.rec.video,ext:L.rec.vext}:null;S.lastReport=rep;
  const saved=JSON.parse(JSON.stringify(rep));delete saved.live;history.unshift(saved);history=history.slice(0,20);store.set('history',history);
@@ -1442,6 +1446,74 @@ $('#lStart').onclick=liveStart;$('#lEnd').onclick=liveStop;
 $('#lTalk').onclick=()=>{if(L.turn&&L.turn.begin)L.turn.begin()};
 $('#lDone').onclick=()=>{if(L.turn)L.turn.finish()};
 addEventListener('keydown',e=>{if(!L.on||e.target.matches('input,textarea,select'))return;if(e.code=='Space'&&!$('#lTalk').hidden){e.preventDefault();L.turn&&L.turn.begin()}});
+
+/* ---------- grammar ---------- */
+const G3S={have:'has',do:'does',"don't":"doesn't",go:'goes',teach:'teaches',study:'studies',pay:'pays',say:'says',try:'tries'};
+const to3s=v=>G3S[v]||(/(s|sh|ch|x|o)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s');
+const GPL={has:'have',does:'do',"doesn't":"don't",is:'are',was:'were',goes:'go',studies:'study'};
+const PART={complete:'completed',finish:'finished',apply:'applied',decide:'decided',choose:'chosen',join:'joined',start:'started',learn:'learned',gain:'gained',go:'gone',take:'taken',give:'given',make:'made',do:'done',see:'seen',get:'got',become:'become',write:'written',speak:'spoken'};
+const ING=v=>v=='lie'?'lying':v=='die'?'dying':/ie$/.test(v)?v.slice(0,-2)+'ying':/[^aeiou]e$/.test(v)&&v!='be'?v.slice(0,-1)+'ing':/^(plan|stop|run|get|put|sit|swim|begin|shop|travel)$/.test(v)?v+(v=='travel'?'ling':v.slice(-1)+'ing'):v+'ing';
+const BASE={went:'go',did:'do',came:'come',saw:'see',took:'take',gave:'give',got:'get',made:'make',knew:'know',thought:'think',told:'tell',found:'find',left:'leave',felt:'feel',kept:'keep',began:'begin',bought:'buy',brought:'bring',chose:'choose',wrote:'write',spoke:'speak',met:'meet',paid:'pay',sent:'send',spent:'spend',taught:'teach',understood:'understand',became:'become',ran:'run',drove:'drive',grew:'grow',heard:'hear',lost:'lose',sold:'sell',won:'win'};
+const baseOf=w=>BASE[w]||(/ied$/.test(w)?w.slice(0,-3)+'y':/(pp|tt|nn|gg)ed$/.test(w)?w.slice(0,-3):/(at|iz|ar|ur|v|c|s|g)ed$/.test(w)?w.slice(0,-1):/ed$/.test(w)?w.slice(0,-2):w.replace(/(ies)$/,'y').replace(/(sses|shes|ches|xes|oes)$/,m=>m.slice(0,-2)).replace(/s$/,''));
+const PASTW='went|did|came|saw|took|gave|got|made|knew|thought|told|found|left|felt|kept|began|bought|brought|chose|wrote|spoke|met|paid|sent|spent|taught|understood|became|drove|grew|heard|lost|sold|studied|worked|completed|finished|applied|learned|learnt|lived|stayed|planned|wanted|joined|returned|needed|helped|started|managed|improved|developed|gained|decided|graduated|received|earned|saved';
+const NOT_BEFORE=/\b(help|helps|helped|helping|let|lets|make|makes|made|see|saw|watch|watched|have|had|will|would|can|could|should|must|may|might|does|did|do|to|when|if)$/;
+const GRULES=[
+ {re:/\bi (am|was) (not )?agree\b/g,fix:m=>'I '+(m[2]?"don't ":'')+'agree',why:'“Agree” is a verb, so it does not take “am”.'},
+ {re:/\b(he|she|it|my (?:father|mother|dad|mum|mom|sponsor|brother|sister|uncle|aunt)|this (?:course|programme|module)|the (?:course|programme))\s+(have|do|don't|want|go|work|earn|run|live|pay|say|think|know|need|like|own|plan|study|teach|support|provide|offer|send|give|get|help|look|seem|include)\b/g,pre:true,
+  fix:m=>m[1]+' '+to3s(m[2]),why:'With he, she, it or one person or thing, the verb needs -s (he has, it costs).'},
+ {re:/\b(they|we|you|people|students|my parents|my friends)\s+(has|does|doesn't|is|was|wants|goes|works|earns|lives|pays|says|thinks|knows|needs|costs)\b/g,
+  fix:m=>m[1]+' '+(GPL[m[2]]||m[2].replace(/s$/,'')),why:'With they, we, you or a plural, use the plural verb (they have, we are, they were).'},
+ {re:/\bi\s+(is|has|does|doesn't|goes|wants|works|needs|knows|thinks|lives|plans)\b/g,fix:m=>'I '+({is:'am',has:'have',does:'do',"doesn't":"don't",goes:'go'}[m[1]]||m[1].replace(/s$/,'')),why:'With “I”, use the base form of the verb (I have, I am, I want).'},
+ {re:new RegExp("\\b(can|could|will|would|should|must|may|might|did|didn't|does|doesn't|don't|do)(?: not)? ("+PASTW+")\\b",'g'),fix:m=>m[0].replace(new RegExp(m[2]+'$'),baseOf(m[2])),why:'After can, will, did, does and similar words, use the base verb (did not go, will study).'},
+ {re:/\b(can|could|will|would|should|must|may|might|does|doesn't)(?: not)? (studies|works|goes|has|completes|finishes|applies|wants|needs|helps|plans|lives|pays|makes|gets|takes|gives|says|thinks|knows)\b/g,fix:m=>m[0].replace(new RegExp(m[2]+'$'),baseOf(m[2])),why:'After can, will, does and similar words, use the base verb without -s.'},
+ {re:new RegExp("\\bto ("+PASTW.replace('|used','')+")\\b",'g'),fix:m=>'to '+baseOf(m[1]),why:'After “to”, use the base verb (to study, to complete).'},
+ {re:/\b(i|you|we|they|he|she|it)\s+(have|has|had)\s+(complete|finish|apply|decide|choose|join|start|learn|gain|go|take|give|make|do|see|become|write|speak)\b/g,fix:m=>m[1]+' '+m[2]+' '+(PART[m[3]]||m[3]+'ed'),why:'After have, has or had, use the past participle (I have completed).'},
+ {re:/\b(i am|i'm|he is|she is|we are|they are|you are)\s+(study|work|plan|apply|go|come|learn|live|stay|want|do|take|try|look|prepare|wait|save)\b/g,fix:m=>m[1]+' '+ING(m[2]),why:'After am, is or are, use the -ing form (I am studying).'},
+ {re:/\bsince (\d+|one|two|three|four|five|six|seven|eight|nine|ten|a few|many|several) (years?|months?|weeks?|days?)\b/g,fix:m=>'for '+m[1]+' '+m[2],why:'Use “for” with a length of time and “since” with a starting point (for two years, since 2024).'},
+ {re:/\b(discuss|explain|describe) about\b/g,fix:m=>m[1],why:'“Discuss”, “explain” and “describe” take no “about”.'},
+ {re:/\bexplain (me|us|him|her)\b/g,fix:m=>'explain to '+m[1],why:'Say “explain to me”.'},
+ {re:/\b(return|go|come) back again\b|\breturn back\b/g,fix:m=>m[0].replace(/ back( again)?$/,'').replace(/^return$/,'return'),why:'“Return” already means “go back”.'},
+ {re:/\bmore (better|easier|cheaper|bigger|higher|lower|faster|safer|larger|smaller|worse)\b/g,fix:m=>m[1],why:'Do not use “more” with a comparative that already ends in -er.'},
+ {re:/\bmost (best|easiest|cheapest|biggest|highest|largest|worst)\b/g,fix:m=>m[1],why:'Do not use “most” with a superlative.'},
+ {re:/\bone of (my|the|our) (friend|brother|sister|teacher|relative|cousin|subject|module|goal|dream|reason|option|university|country|course)\b/g,fix:m=>'one of '+m[1]+' '+m[2]+'s',why:'After “one of”, use the plural (one of my friends).'},
+ {re:/\b(every|each) (students|countries|universities|modules|subjects|people|courses|years)\b/g,fix:m=>m[1]+' '+(m[2]=='people'?'person':m[2].replace(/ies$/,'y').replace(/s$/,'')),why:'After “every” or “each”, use a singular noun.'},
+ {re:/\b(informations|knowledges|advices|equipments|researches|furnitures|luggages|homeworks|feedbacks|accommodations)\b/g,fix:m=>m[1].replace(/s$/,''),why:'This word has no plural in English.'},
+ {re:/\bmy (father|mother|sponsor|brother|sister|uncle|aunt) (he|she)\b/g,fix:m=>'my '+m[1],why:'Do not repeat the subject with a pronoun (“my father has”, not “my father he has”).'},
+ {re:/\b(after|before) (complete|finish|graduate|apply|join|return|arrive|start)\b/g,fix:m=>m[1]+' '+ING(m[2]),why:'After “after” or “before”, use the -ing form (after completing).'},
+ {re:/\ban (university|uk|european|one|useful|unique|union|user|uniform)\b/g,fix:m=>'a '+m[1],why:'Use “a” before a “you” sound (a university).'},
+ {re:/\ba (hour|honest|apple|msc|mba|ma|mphil|english|important|interesting|opportunity|option|international|example|interview|idea|answer|area|other|undergraduate|advantage|average|economic|education|environment|excellent|experience|ielts|offer|online|outstanding|overview|honour|old|only|easy|eligible|email|essay|exam)\b/g,fix:m=>'an '+m[1],why:'Use “an” before a vowel sound (an MSc, an opportunity).'},
+ {re:/\bthe both\b/g,fix:()=>'both',why:'Say “both”, not “the both”.'}
+];
+const capW=x=>String(x).replace(/\bi\b/g,'I').replace(/\bi'm\b/g,"I'm").replace(/\bmsc\b/g,'MSc').replace(/\bmba\b/g,'MBA').replace(/\bma\b/g,'MA').replace(/\bmphil\b/g,'MPhil').replace(/\buk\b/g,'UK').replace(/\bielts\b/g,'IELTS').replace(/\benglish\b/g,'English').replace(/\beuropean\b/g,'European').replace(/\bnepal\b/g,'Nepal');
+function grammarRules(text){
+ const t=' '+String(text||'').toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ')+' ',out=[];
+ for(const R of GRULES){R.re.lastIndex=0;let m;while((m=R.re.exec(t))){
+  if(R.pre&&NOT_BEFORE.test(t.slice(Math.max(0,m.index-12),m.index).trim()))continue;
+  out.push({bad:capW(m[0].trim()),fix:capW(R.fix(m)),why:R.why,src:'rules'})}}
+ return out;
+}
+async function ltCheck(texts){
+ const SEP='\n\n',offs=[];let joined='';texts.forEach(x=>{offs.push(joined.length);joined+=(x||'')+SEP});
+ if(!joined.trim())return texts.map(()=>[]);
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:new URLSearchParams({text:joined.slice(0,19500),language:'en-GB'})});
+  if(!r.ok)throw new Error('status '+r.status);const j=await r.json(),out=texts.map(()=>[]);
+  for(const m of j.matches||[]){const rule=m.rule||{},cat=(rule.category&&rule.category.id)||'';
+   if(!/^(GRAMMAR|CONFUSED_WORDS|COLLOCATIONS|NONSTANDARD_PHRASES|SEMANTICS)$/.test(cat))continue;
+   if(/UPPERCASE|SENTENCE_START|COMMA|PUNCT|WHITESPACE|QUOTE|CAPITAL|MORFOLOGIK|ENGLISH_WORD_REPEAT|PROGRESSIVE_VERBS|SENT_START|NON_STANDARD_WORD|MISSING_VERB/.test(rule.id||''))continue;
+   let i=0;for(let k=0;k<offs.length;k++)if(offs[k]<=m.offset)i=k;
+   const bad=(texts[i]||'').substr(m.offset-offs[i],m.length).trim();if(!bad)continue;
+   out[i].push({bad,fix:((m.replacements||[])[0]||{}).value||'',why:m.shortMessage||m.message||'Grammar',src:'LanguageTool'})}
+  return out}
+ finally{clearTimeout(tm)}
+}
+async function grammarAll(ans){
+ ans.forEach(a=>{a.gram=grammarRules(a.finals.join(' '))});S.ltState='off';
+ if(!+settings.lt||(window.claude&&typeof window.claude.use=='function'))return;
+ try{const lt=await ltCheck(ans.map(a=>a.finals.join(' ')));S.ltState='ok';
+  ans.forEach((a,i)=>{for(const e of lt[i]){const b=e.bad.toLowerCase();if(!a.gram.some(g=>g.bad.includes(b)||b.includes(g.bad)))a.gram.push(e)}})}
+ catch(e){S.ltState='failed'}
+}
 
 /* ---------- marking ---------- */
 function moneyNums(text){const out=[];const re=/(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\b|thousand)?/gi;let m;while((m=re.exec(text))){let v=parseFloat(m[1].replace(/,/g,''));if(m[2])v*=1000;if(v>=500)out.push(v)}return out}
@@ -1488,6 +1560,10 @@ function evalAnswer(a){
  r.lexical=clamp((0.5*clamp((tt-0.5)/0.28)+0.3*clamp((lng-0.07)/0.15)+0.2*clamp(acad/6))*(0.6+0.4*clamp(W/80)));
  const dens=(n.match(COMPLEX)||[]).length/W*100;const tenses=[/\b(was|were|did|had)\b|\b\w{3,}ed\b/,/\b(will|going to|plan to|intend to|would like to|hope to)\b/,/\b(have|has) (been|\w+ed|done|made|taken|gained)\b/].filter(x=>x.test(n)).length;
  r.structure=clamp(0.6*clamp((dens-1.5)/6)+0.4*tenses/3);
+ r.gram=(a.gram||grammarRules(text)).map(e=>({bad:e.bad,fix:e.fix,why:e.why,src:e.src}));r.gramAcc=clamp(1-(r.gram.length/Math.max(W,1)*100)/6);
+ {const pl=u.n?(u.pl||[]):null;r.pauseN=pl?{mid:pl.filter(x=>x<3000).length,long:pl.filter(x=>x>=3000).length}:null;
+  r.ded={hes:r.hes?r.hes*0.5:0,pause:r.pauseN?r.pauseN.mid+2*r.pauseN.long:0,start:r.latency!=null&&r.latency>5?1:0,gram:r.gram.length};
+  r.ded.total=Math.round((r.ded.hes+r.ded.pause+r.ded.start+r.ded.gram)*10)/10}
  const conf=avg(a.confs);const vs=u.voiced/1000;const wpvs=vs>2?W/vs:null;
  r.clarity=clamp(conf!=null&&wpvs!=null?0.6*clamp((conf-0.6)/0.35)+0.4*clamp(wpvs/2):conf!=null?clamp((conf-0.6)/0.35):wpvs!=null?clamp(wpvs/2):0.7);
  r.quiet=u.lvlN>5&&u.lvl/u.lvlN<-42;
@@ -1532,23 +1608,28 @@ function buildReport(ans){
  const cats=CAT_ORDER.filter(c=>byCat[c]).map(c=>({key:c,label:CATS[c].label,score:avg(byCat[c])}));
  const credVals=per.filter(p=>p.cat!='general').map(p=>p.content);const cred=credVals.length?avg(credVals)*10:avg(per.map(p=>p.content||0))*10;
  const m=k=>{const v=ansd.map(p=>p[k]).filter(x=>x!=null);return v.length?avg(v):null};
- const eng={fluency:m('fluency'),lexical:m('lexical'),structure:m('structure'),clarity:m('clarity')};
- const engScore=ansd.length?100*(0.35*(eng.fluency||0)+0.25*(eng.lexical||0)+0.2*(eng.structure||0)+0.2*(eng.clarity||0))*(ansd.length/Math.max(per.length,1)):0;
+ const eng={fluency:m('fluency'),lexical:m('lexical'),grammar:m('gramAcc'),structure:m('structure'),clarity:m('clarity')};
+ const engMix=e=>0.3*(e.fluency||0)+0.2*(e.lexical||0)+0.2*(e.grammar??0.7)+0.15*(e.structure||0)+0.15*(e.clarity||0);
+ const engScore=ansd.length?100*engMix(eng)*(ansd.length/Math.max(per.length,1)):0;
  const camP=per.filter(p=>p.cam);const cm=k=>{const v=camP.map(p=>p.cam[k]).filter(x=>x!=null);return v.length?avg(v):null};
  const cam=camP.length?{eye:cm('eye'),camEye:cm('camEye'),screen:cm('screen'),away:cm('away'),framing:cm('framing'),posture:cm('posture'),visible:cm('visible'),down:cm('down'),multi:cm('multi'),light:cm('light'),smile:cm('smile')}:null;
  const pres=camP.length?100*avg(camP.map(p=>p.presence)):null;
- const overall=Math.round(pres==null?(cred*0.5+engScore*0.3)/0.8:cred*0.5+engScore*0.3+pres*0.2);
+ const base=Math.round(pres==null?(cred*0.5+engScore*0.3)/0.8:cred*0.5+engScore*0.3+pres*0.2);
+ const D={hes:0,pause:0,start:0,gram:0},CNT={hes:0,mid:0,long:0,start:0,gram:0},DCAP={hes:10,pause:10,start:5,gram:15};let audioMeasured=false;
+ ansd.forEach(p=>{if(!p.ded)return;for(const k in D)D[k]+=p.ded[k]||0;CNT.hes+=p.hes||0;if(p.pauseN){audioMeasured=true;CNT.mid+=p.pauseN.mid;CNT.long+=p.pauseN.long}CNT.start+=p.ded.start;CNT.gram+=p.gram.length});
+ for(const k in D)D[k]=Math.min(DCAP[k],Math.round(D[k]*10)/10);
+ const dedTotal=Math.min(35,Math.round(D.hes+D.pause+D.start+D.gram)),overall=Math.max(0,base-dedTotal);
  const risks=[];per.forEach(p=>p.risks.forEach(x=>risks.push({n:p.n,t:x})));
  const weak=cats.filter(c=>CORE.concat(['living','visa','background']).includes(c.key)&&c.score<4.5);
  const conduct=cam&&(cam.multi>0.03||cam.visible<0.6);
  let outcome=conduct?'conduct':overall>=70&&!weak.length&&!risks.length?'pass':overall>=55||(overall>=50&&!risks.length)?'resit':'fail';
- const engAvg=ansd.length?(0.35*(eng.fluency||0)+0.25*(eng.lexical||0)+0.2*(eng.structure||0)+0.2*(eng.clarity||0)):0;
+ const engAvg=ansd.length?engMix(eng):0;
  const band=ansd.length?Math.min(8,Math.max(4,Math.round((3.5+4.5*engAvg)*2)/2)):null;
  const pri=[];
  risks.slice(0,2).forEach(r=>pri.push(`Q${r.n}: ${r.t}`));
  [...cats].sort((a,b)=>a.score-b.score).filter(c=>c.score<6).slice(0,3).forEach(c=>pri.push(`${c.label} (${c.score.toFixed(1)}/10): ${CATS[c.key].tip}`));
  const engLow=Object.entries(eng).filter(([k,v])=>v!=null&&v<0.55).sort((a,b)=>a[1]-b[1])[0];
- const ENG_TIP={fluency:'Fluency: practise each topic aloud until you can speak for a minute without long pauses or fillers.',lexical:'Vocabulary: use precise words for your field and course instead of repeating simple ones.',structure:'Sentences: link ideas with because, which, although and so that, and use past, present and future forms.',clarity:'Clarity: speak a little slower and finish word endings so the recording is easy to follow.'};
+ const ENG_TIP={fluency:'Fluency: practise each topic aloud until you can speak for a minute without long pauses or fillers.',lexical:'Vocabulary: use precise words for your field and course instead of repeating simple ones.',structure:'Sentences: link ideas with because, which, although and so that, and use past, present and future forms.',grammar:'Grammar: check the mistakes listed in the report and practise saying the corrected sentences aloud.',clarity:'Clarity: speak a little slower and finish word endings so the recording is easy to follow.'};
  if(engLow)pri.push(ENG_TIP[engLow[0]]);
  if(cam&&cam.down>0.3)pri.push('Camera: you often looked down. Practise without notes, eyes on the screen.');
  else if(cam&&cam.eye!=null&&cam.eye<0.6)pri.push('Camera: hold eye contact with the screen while you speak.');
@@ -1556,8 +1637,8 @@ function buildReport(ans){
  checks.filter(c=>!c.ok).forEach(c=>pri.unshift(c.msg));
  const latV=per.map(p=>p.latency).filter(x=>x!=null);
  const hpmV=ansd.map(p=>p.hpm).filter(x=>x!=null);
- const hesV=ansd.filter(p=>p.hes!=null);
- return{hes:hesV.length?hesV.reduce((t,p)=>t+p.hes,0):null,hpm:hpmV.length?avg(hpmV):null,lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
+ const hesV=ansd.filter(p=>p.hes!=null);const gramList=[];per.forEach(p=>(p.gram||[]).forEach(g=>gramList.push(Object.assign({n:p.n},g))));
+ return{base,ded:Object.assign({total:dedTotal,audio:audioMeasured},D),cnt:CNT,gramList,lt:S.ltState||'off',hes:hesV.length?hesV.reduce((t,p)=>t+p.hes,0):null,hpm:hpmV.length?avg(hpmV):null,lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
 }
 
 /* ---------- report ---------- */
@@ -1568,13 +1649,21 @@ function renderReport(rep){
  const o=OUT[rep.outcome]||OUT.fail;const vids=rep.live?S.videos||[]:[];
  const P=rep.profile||{};
  let h=`<div class="hero ${o.cls}"><div><span class="tag">Practice outcome</span><h2>${o.label}</h2><p>${o.desc}</p><p class="small">${esc(rep.date)} · ${rep.mode=='live'?'Live interview · ':''}${rep.n} questions${P.course?' · '+esc(P.course):''}${P.name?' · '+esc(P.name):''}</p></div>
- <div class="big">${rep.overall}<small>out of 100</small></div>
+ <div class="big">${rep.overall}<small>out of 100${rep.ded&&rep.ded.total?`<br>${rep.base} before deductions, −${rep.ded.total}`:''}</small></div>
  <div class="subs"><div><span>Credibility (50%)</span><b>${rep.cred}/100</b></div><div><span>Spoken English (30%)</span><b>${rep.engScore}/100</b></div><div><span>Camera &amp; conduct (20%)</span><b>${rep.pres==null?'not measured':rep.pres+'/100'}</b></div><div><span>Estimated speaking level</span><b>${rep.band==null?'–':'IELTS ≈ '+rep.band.toFixed(1)}</b></div></div></div>`;
  h+=`<div class="cols"><div class="card"><h3>Credibility topics</h3>${rep.cats.length?rep.cats.map(c=>row(c.label,c.score/10,c.score.toFixed(1))).join(''):'<p class="muted">No topic questions answered.</p>'}<p class="small muted">Out of 10. Below 4.5 on a main topic makes a resit likely.</p></div>
- <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.hes!=null&&rep.eng.fluency!=null?`<p class="small" style="margin:10px 0 0">Hesitation sounds (um, uh, hmm): <b>${rep.hes}</b>${rep.hpm!=null?`, about ${rep.hpm.toFixed(1)} a minute`:''}. Measured from the audio, because speech-to-text leaves these sounds out.</p>`:''}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">${rep.eng.fluency!=null&&rep.hes==null?'Hesitation sounds and pauses were not measured on this device (on phones the microphone is used by speech-to-text). ':''}Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
+ <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+(rep.eng.grammar!=null?row('Grammar accuracy',rep.eng.grammar):'')+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.hes!=null&&rep.eng.fluency!=null?`<p class="small" style="margin:10px 0 0">Hesitation sounds (um, uh, hmm): <b>${rep.hes}</b>${rep.hpm!=null?`, about ${rep.hpm.toFixed(1)} a minute`:''}. Measured from the audio, because speech-to-text leaves these sounds out.</p>`:''}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">${rep.eng.fluency!=null&&rep.hes==null?'Hesitation sounds and pauses were not measured on this device (on phones the microphone is used by speech-to-text). ':''}Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
  <div class="card"><h3>Camera &amp; conduct</h3>${rep.cam?(rep.cam.camEye!=null?row('Looking into the camera',rep.cam.camEye):'')+row('Eye contact overall',rep.cam.eye)+row('Eyes up, not reading',1-rep.cam.down)+row('Framing',rep.cam.framing)+(rep.cam.posture!=null?row('Posture',rep.cam.posture):'')+row('In frame',rep.cam.visible)+(rep.cam.camEye!=null?`<p class="small muted">Eyes on the camera ${pct(rep.cam.camEye)}, on the screen ${pct(rep.cam.screen)}, down ${pct(rep.cam.down)}, away ${pct(rep.cam.away)}. More than 30% looking down can look like reading notes.</p>`:''):'<p class="muted">The camera wasn’t used. Open the app file in Chrome or Edge to include eye contact, framing and posture.</p>'}</div></div>`;
  if(rep.checks&&rep.checks.length){const img=rep.live&&S.idShot?`<img src="${S.idShot}" alt="Passport check snapshot" style="width:100%;max-width:340px;border-radius:10px;display:block;margin-top:12px">`:'';
   h+=`<div class="card" style="margin-top:18px"><h3>Audio and identity checks</h3><ul class="flags">${rep.checks.map(c=>`<li>${c.ok?'✓':'⚠'} ${esc(c.msg)}</li>`).join('')}</ul>${img}</div>`}
+ if(rep.ded){const d=rep.ded,c=rep.cnt||{},line=(lab,detail,pts,cap)=>`<tr><td>${lab}</td><td>${detail}</td><td class="n">${pts?'−'+pts:'0'}</td><td class="n muted">max ${cap}</td></tr>`;
+  h+=`<div class="card" style="margin-top:18px"><h3>Deductions</h3><div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>What</th><th>Count</th><th>Marks</th><th>Limit</th></tr></thead><tbody>
+   ${d.audio?line('Hesitation sounds (um, uh, hmm)',`${c.hes} × 0.5`,d.hes,10)+line('Pauses while answering',`${c.mid} of 1.5–3 s × 1, ${c.long} over 3 s × 2`,d.pause,10):`<tr><td>Hesitation sounds and pauses</td><td colspan="3" class="muted">Not measured on this device (needs a laptop microphone)</td></tr>`}
+   ${line('Slow start (over 5 s before speaking)',`${c.start} × 1`,d.start,5)}${line('Grammar mistakes',`${c.gram} × 1`,d.gram,15)}
+   <tr><td><b>Total</b></td><td></td><td class="n"><b>−${d.total}</b></td><td class="n muted">max 35</td></tr></tbody></table></div>
+   <p class="small muted" style="margin:10px 0 0">Taken off the overall score: ${rep.base} − ${d.total} = ${rep.overall}. Very short “uh” sounds (under about a third of a second) may not be counted.</p></div>`}
+ if(rep.gramList&&rep.gramList.length){h+=`<div class="card" style="margin-top:18px"><h3>Grammar mistakes (${rep.gramList.length})</h3><ul class="flags">${rep.gramList.slice(0,40).map(g=>`<li><b>Q${g.n}:</b> “${esc(g.bad)}” → “${esc(g.fix)}”. <span class="muted">${esc(g.why)}</span></li>`).join('')}</ul><p class="small muted" style="margin:8px 0 0">Checked with built-in rules for common mistakes${rep.lt=='ok'?' and LanguageTool':rep.lt=='failed'?'. The online check (LanguageTool) could not be reached this time':''}. Speech-to-text sometimes tidies grammar, so a few mistakes may not show.</p></div>`}
+ else if(rep.ded)h+=`<div class="card" style="margin-top:18px"><h3>Grammar mistakes</h3><p class="muted" style="margin:8px 0 0">No grammar mistakes found${rep.lt=='ok'?' by the built-in rules or LanguageTool':' by the built-in rules'}.</p></div>`;
  if(rep.docSum){const d=rep.docSum;h+=`<div class="card" style="margin-top:18px"><h3>Cross-check with SOP and CV</h3>
  ${d.match.length?`<p style="margin:8px 0">Facts in your answers that match your documents:</p><div class="fc">${d.match.slice(0,24).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="muted" style="margin:8px 0 0">None of the specific facts in your documents (employer, dates, grades) came up in your answers. Using them shows your story is consistent.</p>'}
  ${d.conflicts?`<p style="margin:12px 0 0"><b>${d.conflicts} contradiction${d.conflicts>1?'s':''}</b> with your documents, listed under risk signals.</p>`:''}
@@ -1588,13 +1677,14 @@ function renderReport(rep){
   if(lv)h+=`<div class="card" style="margin-top:18px"><h3>Recording of the whole interview</h3><video controls playsinline src="${lv.url}" style="width:100%;max-width:560px;border-radius:10px;background:#000;margin-top:10px;display:block"></video><a class="btn ghost" style="margin-top:10px" href="${lv.url}" download="live-interview.${lv.ext}">Download video</a></div>`}
  h+=`<h3 style="margin:28px 0 6px;font-size:22px">Question by question</h3>`;
  h+=rep.per.map((p,i)=>{const sc=p.content??0;const col=sc>=7?'var(--ok)':sc>=4.5?'var(--warn)':'var(--bad)';const vd=vids[i];
-  const ms=[p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.pauses!=null?p.pauses+' pauses':'',p.hes!=null&&p.answered?p.hes+' um/uh':'',p.cam?'camera eye contact '+pct(p.cam.camEye??p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
+  const ms=[p.ded&&p.ded.total?'−'+p.ded.total+' deductions':'',p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.pauses!=null?p.pauses+' pauses':'',p.hes!=null&&p.answered?p.hes+' um/uh':'',p.cam?'camera eye contact '+pct(p.cam.camEye??p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
   const fb=[...p.risks.map(x=>'⚠ '+x),...p.flags,...(p.doc?p.doc.checks.map(x=>'Check: '+x):[]),...p.tips];
   return`<details class="qa"${i==0?' open':''}><summary><span class="qn">Q${p.n}</span><span class="qtt">${esc(p.q)}</span><span class="pill" style="background:${col}">${sc.toFixed(1)}/10</span></summary><div class="qbody">
   <div class="mrow"><span>${esc(CATS[p.cat].label)}</span>${ms.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
   ${p.probes&&p.probes.length?`<div><h4>Follow-up questions</h4><ul>${p.probes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <div class="qg"><div><h4>What you said</h4><p class="tx">${p.text?esc(p.text):'<i>No speech captured.</i>'}</p></div>
   <div>${vd?`<h4>Recording</h4><video controls playsinline src="${vd.url}"></video><a class="btn ghost" style="margin-top:8px" href="${vd.url}" download="answer-${p.n}.${vd.ext}">Download video</a>`:''}</div></div>
+  ${p.gram&&p.gram.length?`<div><h4>Grammar</h4><ul>${p.gram.map(g=>`<li>“${esc(g.bad)}” → “${esc(g.fix)}”. <span class="muted">${esc(g.why)}</span></li>`).join('')}</ul></div>`:''}
   <div><h4>Feedback</h4>${fb.length?`<ul>${fb.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="muted">A strong answer. Keep it this specific.</p>'}${p.doc&&p.doc.match.length?`<p class="small" style="margin:8px 0 0">✓ Matches your SOP or CV: ${esc(p.doc.match.join(', '))}</p>`:''}</div></div></details>`}).join('');
  h+=`<div class="card ai" style="margin-top:22px"><h3>AI examiner marking</h3><p class="muted small" style="max-width:75ch">For a detailed, examiner-style review with a stronger sample answer for each question, ${CAP.sample?'ask the AI examiner here, or ':''}copy the marking prompt and paste it into a chat with Claude.</p>
   <div class="btns">${CAP.sample?'<button class="btn" id="aiRun">Ask the AI examiner</button>':''}<button class="btn ghost" id="aiCopy">Copy marking prompt</button></div>
@@ -1619,9 +1709,9 @@ function buildPrompt(rep,json){
  if(rep.mode=='live')s+=`\nThis was a live interview with follow-up questions. Each answer below combines the candidate's replies to the main question and its follow-ups.\n`;
  if(rep.docs)s+=`\nThe candidate's submitted documents follow. Cross-check every answer against them: flag contradictions (dates, grades, employers, roles, amounts, plans) and answers recited word for word.\n${docBlock(rep.docs)}`;
  s+=`\nAssess it as a compliance officer would: genuine intention to study; knowledge of the course and university; reasons for choosing the UK; academic and career progression; financial understanding; accommodation and living plans; awareness of Student visa conditions; and whether the English is good enough to study (fluency and coherence, vocabulary, grammar, intelligibility). Treat vague, generic, memorised-sounding or inconsistent answers as weaknesses, and flag risk signals such as an agent choosing for the candidate, working to fund studies, intent to settle, or uncertain funding.\nThe transcripts come from automatic speech recognition, so ignore obvious recognition errors and missing punctuation. Speech and camera measurements from the practice app are included.\n\n`;
- rep.per.forEach(p=>{s+=`Q${p.n} [${CATS[p.cat].label}] ${p.q}\n(${p.dur??'?'}s, ${p.words} words${p.wpm?', '+p.wpm+' words/min':''}${p.pauses!=null?', '+p.pauses+' pauses over 1s':''}${p.hes!=null?', '+p.hes+' hesitation sounds (um/uh)':''}${p.cam?', camera eye contact '+pct(p.cam.camEye??p.cam.eye)+', looking down '+pct(p.cam.down):''}${p.timedOut?', ran out of time':''})${p.probes&&p.probes.length?'\nFollow-up questions asked: '+p.probes.join(' | '):''}\nAnswer: "${p.text||'[no answer]'}"\n\n`});
- if(json)s+=`Reply with JSON only, no other text, in exactly this shape: {"outcome":"PASS" or "RESIT" or "FAIL","overall":0-100,"summary":"two or three sentences","english_band":"estimated IELTS-style speaking band such as 6.0","criteria":[{"name":"criterion","score":0-10,"comment":"one sentence"}],"questions":[{"n":1,"score":0-10,"strength":"one sentence","improve":"one or two sentences","better_answer":"a stronger answer outline in the first person that uses only facts the candidate gave, with [brackets] where a fact is missing"}],"consistency":[{"n":1,"issue":"a contradiction with the SOP or CV, or text recited from them"}],"red_flags":["..."]}`;
- else s+=`Give your assessment as: the likely outcome (Pass, Resit or Fail) with reasons; a score out of 100; a score out of 10 for each criterion; an estimated IELTS-style speaking band; any contradictions with the SOP or CV, or answers recited from them; then, for each question, what worked, what to improve, and a stronger answer outline in the first person that uses only the candidate's own facts, with [brackets] where a fact is missing. End with the three most important things to practise.`;
+ rep.per.forEach(p=>{s+=`Q${p.n} [${CATS[p.cat].label}] ${p.q}\n(${p.dur??'?'}s, ${p.words} words${p.wpm?', '+p.wpm+' words/min':''}${p.pauses!=null?', '+p.pauses+' pauses over 1s':''}${p.hes!=null?', '+p.hes+' hesitation sounds (um/uh)':''}${p.cam?', camera eye contact '+pct(p.cam.camEye??p.cam.eye)+', looking down '+pct(p.cam.down):''}${p.timedOut?', ran out of time':''}${p.gram&&p.gram.length?', grammar mistakes found: '+p.gram.map(g=>'"'+g.bad+'" → "'+g.fix+'"').join('; '):''})${p.probes&&p.probes.length?'\nFollow-up questions asked: '+p.probes.join(' | '):''}\nAnswer: "${p.text||'[no answer]'}"\n\n`});
+ if(json)s+=`Reply with JSON only, no other text, in exactly this shape: {"outcome":"PASS" or "RESIT" or "FAIL","overall":0-100,"summary":"two or three sentences","english_band":"estimated IELTS-style speaking band such as 6.0","criteria":[{"name":"criterion","score":0-10,"comment":"one sentence"}],"questions":[{"n":1,"score":0-10,"strength":"one sentence","improve":"one or two sentences","better_answer":"a stronger answer outline in the first person that uses only facts the candidate gave, with [brackets] where a fact is missing"}],"consistency":[{"n":1,"issue":"a contradiction with the SOP or CV, or text recited from them"}],"grammar_errors":[{"n":1,"error":"the exact wrong words","correction":"the corrected words"}],"red_flags":["..."]}`;
+ else s+=`Give your assessment as: the likely outcome (Pass, Resit or Fail) with reasons; a score out of 100; a score out of 10 for each criterion; an estimated IELTS-style speaking band; any contradictions with the SOP or CV, or answers recited from them; every grammar mistake you can find, with the correction; then, for each question, what worked, what to improve, and a stronger answer outline in the first person that uses only the candidate's own facts, with [brackets] where a fact is missing. End with the three most important things to practise.`;
  return s;
 }
 async function runAI(rep){
@@ -1636,9 +1726,10 @@ async function runAI(rep){
 }
 function renderAI(v){
  const out=$('#aiOut');if(!out||!v||typeof v!='object')return;const oc=String(v.outcome||'').toUpperCase();
- const cons=Array.isArray(v.consistency)?v.consistency:[],crit=Array.isArray(v.criteria)?v.criteria:[],qs=Array.isArray(v.questions)?v.questions:[],rf=Array.isArray(v.red_flags)?v.red_flags:[];
+ const gerr=Array.isArray(v.grammar_errors)?v.grammar_errors:[],cons=Array.isArray(v.consistency)?v.consistency:[],crit=Array.isArray(v.criteria)?v.criteria:[],qs=Array.isArray(v.questions)?v.questions:[],rf=Array.isArray(v.red_flags)?v.red_flags:[];
  out.innerHTML=`<div class="note" style="margin-top:12px"><b>AI examiner: ${esc(oc||'–')}${v.overall!=null?' · '+esc(v.overall)+'/100':''}${v.english_band?' · speaking ≈ '+esc(v.english_band):''}</b><p style="margin:6px 0 0">${esc(v.summary||'')}</p></div>
  ${crit.length?'<div style="margin-top:10px">'+crit.map(c=>row(String(c.name||''),(+c.score||0)/10,(+c.score||0)+'/10')+(c.comment?`<p class="small muted" style="margin:-4px 0 8px">${esc(c.comment)}</p>`:'')).join('')+'</div>':''}
+ ${gerr.length?`<h4 style="margin-top:12px">Grammar mistakes the AI examiner found</h4><ul class="flags">${gerr.map(g=>`<li><b>Q${esc(g.n)}:</b> “${esc(g.error)}” → “${esc(g.correction)}”</li>`).join('')}</ul>`:''}
  ${cons.length?`<h4 style="margin-top:12px">SOP and CV consistency</h4><ul class="flags">${cons.map(c=>`<li><b>Q${esc(c.n)}:</b> ${esc(c.issue)}</li>`).join('')}</ul>`:''}
  ${rf.length?`<h4 style="margin-top:12px">Red flags</h4><ul class="flags">${rf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  ${qs.map(q=>`<details class="qa"><summary><span class="qn">Q${esc(q.n)}</span><span class="qtt">${esc(q.improve||'')}</span><span class="pill" style="background:var(--brand)">${esc(q.score)}/10</span></summary><div class="qbody">${q.strength?`<p><b>Worked:</b> ${esc(q.strength)}</p>`:''}${q.better_answer?`<div><h4>Stronger answer outline</h4><p class="tx">${esc(q.better_answer)}</p></div>`:''}</div></details>`).join('')}`;
