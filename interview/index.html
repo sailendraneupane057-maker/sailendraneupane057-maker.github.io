@@ -852,12 +852,21 @@ const video=$('#cam'),ov=$('#ov'),octx=ov.getContext('2d');
 let ac=null,an=null,abuf=null,floor=-60,micHeard=false,micLvl=0,lastSt=null,lastPose=null,light={L:null,F:null,ok:null,backlit:false};
 const lc=document.createElement('canvas');lc.width=64;lc.height=48;const lctx=lc.getContext('2d',{willReadFrequently:true});
 
+const UA=navigator.userAgent||'',IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),IS_ANDROID=/Android/.test(UA),IS_MOBILE=IS_IOS||IS_ANDROID;
+const IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|Snapchat|Twitter|; wv\)|GSA\/|WhatsApp|Messenger/i.test(UA);
+function browserName(){return IN_APP?'a browser built into another app':/SamsungBrowser/.test(UA)?'Samsung Internet':/EdgA|EdgiOS|Edg\//.test(UA)?'Edge':/CriOS/.test(UA)?'Chrome on iPhone':/FxiOS|Firefox/.test(UA)?'Firefox':/OPR|Opera/.test(UA)?'Opera':/Chrome/.test(UA)?(IS_ANDROID?'Chrome on Android':'Chrome'):/Safari/.test(UA)?(IS_IOS?'Safari on iPhone':'Safari'):'this browser'}
+function phoneAdvice(){
+ if(IN_APP)return"This link is open inside another app (WhatsApp, Messenger, Facebook, Instagram or similar). Built-in browsers can't turn speech into text. Use the app's menu (⋮ or the share icon) and choose “Open in Chrome” on Android or “Open in Safari” on iPhone.";
+ if(IS_IOS&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(UA))return'On an iPhone, open the link in Safari. Speech-to-text works most reliably there.';
+ if(IS_ANDROID&&(/SamsungBrowser|Firefox|OPR|Opera/.test(UA)||!/Chrome/.test(UA)))return'On Android, open the link in Google Chrome. This browser may not support speech-to-text.';
+ return''}
 async function startCamera(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camBlocked('This browser or view cannot use the camera.');return false}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}})}
- catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e2){camBlocked(e2&&e2.name=='NotAllowedError'?'Camera or microphone permission was refused, or this view blocks it.':'No camera or microphone could be opened ('+(e2&&e2.name||'error')+').');return false}}
+ const aud=IS_MOBILE?false:{echoCancellation:true,noiseSuppression:true};
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:aud})}
+ catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:!IS_MOBILE})}catch(e2){camBlocked(e2&&e2.name=='NotAllowedError'?'Camera or microphone permission was refused, or this view blocks it.':'No camera or microphone could be opened ('+(e2&&e2.name||'error')+').');return false}}
  video.srcObject=stream;try{await video.play()}catch(e){}
- camOn=true;$('#camPh').hidden=true;setupAudio();loadVision();requestAnimationFrame(loop);return true;
+ camOn=true;$('#camPh').hidden=true;if(!IS_MOBILE)setupAudio();loadVision();requestAnimationFrame(loop);return true;
 }
 function camBlocked(msg){
  $('#phText').innerHTML='<b>Camera unavailable.</b><br>'+esc(msg);
@@ -933,7 +942,7 @@ function loop(now){
   const st=analyse(fr,pr);lastSt=st;if(calibBuf&&st.face)calibBuf.push(st);
   accumulate(st,dt);
   if(now-lastUi>220){lastUi=now;drawOverlay(st);renderChips(st);if(S.phase=='setup')renderChecklist()}}
- $('#micBar').style.width=(micLvl*100)+'%';$('#micTxt').textContent=an?(micLvl>0.45?'good':micLvl>0.2?'low':'quiet'):'off';
+ $('#micBar').style.width=(micLvl*100)+'%';$('#micTxt').textContent=an?(micLvl>0.45?'good':micLvl>0.2?'low':'quiet'):IS_MOBILE&&camOn?'used by speech-to-text':'off';
  requestAnimationFrame(loop);
 }
 function measureLight(){try{lctx.drawImage(video,0,0,64,48);const d=lctx.getImageData(0,0,64,48).data;let s=0;for(let i=0;i<d.length;i+=4)s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];const L=s/(d.length/4);let F=null;
@@ -1024,7 +1033,7 @@ function renderChips(st){const s=chipStates(st);$('#chips').innerHTML=CHIP_LABEL
 function renderChecklist(){
  const st=lastSt,s=chipStates(st);const it=[];
  it.push([camOn?'ok':(stream===null&&!$('#envNote').hidden?'bad':''),'Camera on',camOn?'':'Allow access when asked']);
- it.push([micHeard?'ok':an?'warn':'','Microphone hears you',micHeard?'':an?'Say “hello, testing”':'']);
+ if(!IS_MOBILE)it.push([micHeard?'ok':an?'warn':'','Microphone hears you',micHeard?'':an?'Say “hello, testing”':'']);
  it.push([speechOk?'ok':speechErr?'bad':'','Speech turned into text',speechOk?'working':speechErr?'see the message below':'press Test speech']);
  if(camOn&&visionState=='ready'){it.push([s.face[0],'Face in the oval',s.face[1]]);it.push([s.people[0],'Only you in frame',s.people[1]]);it.push([s.centre[0],'Centred, camera at eye level',s.centre[1]]);it.push([s.dist[0],'Head and shoulders distance',s.dist[1]]);
   if(pose)it.push([s.posture[0],'Sitting upright, shoulders visible',s.posture[1]]);it.push([s.light[0],'Face well lit',s.light[1]]);}
@@ -1052,8 +1061,15 @@ async function calibrate(){
 /* ---------- speech to text ---------- */
 const SR_MSG={'not-allowed':"The browser blocked speech-to-text on this page. If the app was opened as a file from the computer, Chrome may not allow it there: open it from a web link instead, or allow the microphone using the icon in the address bar.",'service-not-allowed':'Speech-to-text is switched off in this browser (Brave and some privacy settings do this). Use Google Chrome or Microsoft Edge.','network':"The browser's speech service could not be reached. Check the internet connection and turn off any VPN or ad blocker.",'audio-capture':'No microphone was found. Plug one in, or check the sound settings.','language-not-supported':'British English speech recognition is not available in this browser.','not_granted':'Dictation was not allowed on this page.','dismissed':'The dictation prompt was closed. Press the button again and allow it.','unavailable':'Dictation is not available in this view.','no-api':'This browser has no speech-to-text. Use Google Chrome or Microsoft Edge on a laptop or desktop.'};
 let speechErr='',speechOk=false;
-function speechFail(code){if(!code||code=='no-speech'||code=='aborted')return;speechErr=code;const m=SR_MSG[code]||('Speech-to-text error: '+code+'.');if(L.on)$('#lNote').textContent=m;else if(S.phase=='answer')qnote(m);const t=$('#spTest');if(t&&S.spTest)t.textContent=m;renderChecklist()}
+function speechMsg(code){let m=SR_MSG[code]||('Speech-to-text error: '+code+'.');const adv=phoneAdvice();if(adv)return adv;
+ if(IS_IOS&&(code=='service-not-allowed'||code=='not-allowed'))m='Safari on this iPhone refused speech-to-text. Turn on Dictation (Settings › General › Keyboard › Enable Dictation) and allow the microphone for this site, then try again.';
+ else if(IS_ANDROID&&(code=='service-not-allowed'||code=='language-not-supported'))m='Chrome on this phone could not start speech-to-text. Make sure the Google app is installed, switched on and up to date, because Chrome uses it to recognise speech.';
+ else if(IS_MOBILE&&code=='not-allowed')m='The microphone is blocked for this site. Tap the icon to the left of the web address, allow the microphone, then reload the page.';
+ else if(IS_MOBILE&&code=='audio-capture')m='Another app is using the microphone. Close other apps that record sound (calls, voice notes, other tabs), then try again.';
+ return m+' ('+browserName()+', error: '+code+')'}
+function speechFail(code){if(!code||code=='no-speech'||code=='aborted')return;speechErr=code;const m=speechMsg(code);if(L.on)$('#lNote').textContent=m;else if(S.phase=='answer')qnote(m);const t=$('#spTest');if(t&&S.spTest)t.textContent=m;renderChecklist()}
 function renderLive(a){const t=(a.finals.join(' ')+' '+a.partial).trim();if(t){speechOk=true;speechErr=''}const el=$(L.on?'#lLive':S.spTest===a?'#spTest':'#live');el.textContent=t;el.scrollTop=el.scrollHeight}
+function mergePartial(a){const p=(a.partial||'').trim();a.partial='';if(!p)return;const lo=x=>x.toLowerCase(),i=a.finals.length-1,l=i>=0?lo(a.finals[i]):'';if(l&&(l.endsWith(lo(p))||l.startsWith(lo(p))))return;if(l&&lo(p).startsWith(l))a.finals[i]=p;else a.finals.push(p)}
 function stamp(a){const n=performance.now();if(a.firstText==null)a.firstText=n;a.lastText=n}
 function showTyped(on){$('#typed').hidden=!on;$('#live').hidden=on}
 function startRecognition(a){
@@ -1061,11 +1077,14 @@ function startRecognition(a){
  if(CAP.dictation){a.rk='dict';a.dictTurn=(a.dictTurn||0)+1;dictTarget=a;try{CAP.dictation.start().catch(e=>{a.rk='typed';if(!L.on)showTyped(true);speechFail(e&&e.code||'unavailable')})}catch(e){a.rk='typed';if(!L.on)showTyped(true);speechFail('unavailable')}return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){a.rk='typed';if(!L.on)showTyped(true);speechFail('no-api');return}
- a.rk='web';let alive=true;const r=new SR();r.lang='en-GB';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
- r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],tx=(res[0].transcript||'').trim();if(!tx)continue;if(res.isFinal){a.finals.push(tx);if(res[0].confidence>0)a.confs.push(res[0].confidence);a.partial=''}else interim+=' '+tx}
-  if(interim)a.partial=interim.trim();stamp(a);if(S.cur===a)renderLive(a)};
+ a.rk='web';let alive=true,base=a.finals.slice();const r=new SR();r.lang='en-GB';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+ r.onresult=e=>{const fin=[];let interim='';
+  for(let i=0;i<e.results.length;i++){const res=e.results[i],tx=(res[0].transcript||'').trim();if(!tx)continue;if(res.isFinal){fin.push(tx);if(i>=e.resultIndex&&res[0].confidence>0)a.confs.push(res[0].confidence)}else interim+=' '+tx}
+  const lo=x=>x.toLowerCase(),clean=fin.filter((t,i)=>!fin.slice(i+1).some(u=>lo(u).startsWith(lo(t))));
+  a.finals=base.concat(clean);interim=interim.trim();const last=lo(clean[clean.length-1]||'');a.partial=interim&&!(last&&(last.endsWith(lo(interim))||last.startsWith(lo(interim))))?interim:'';
+  stamp(a);if(S.cur===a||S.spTest===a)renderLive(a)};
  r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){alive=false;a.rk='typed';if(S.cur===a&&!L.on)showTyped(true)}speechFail(e.error)};
- r.onend=()=>{if(alive){try{r.start()}catch(err){}}};
+ r.onend=()=>{if(alive){base=a.finals.slice();a.partial='';try{r.start()}catch(err){}}};
  a.stopRec=()=>{alive=false;try{r.stop()}catch(e){}};
  try{r.start()}catch(e){a.rk='typed';showTyped(true)}
 }
@@ -1079,15 +1098,15 @@ function testSpeech(){
  const out=$('#spTest');if(S.spTest)return;out.textContent='Listening for 6 seconds. Say: “Testing, one, two, three.”';speechErr='';
  const t={finals:[],confs:[],partial:'',firstText:null,lastText:null,rk:'',au:{n:0,voiced:0,first:null,last:null,run:0,longP:0,maxSil:0,lvl:0,lvlN:0,fill:0,fillMs:0,pauses:0,segs:0}};S.spTest=t;
  startRecognition(t);
- setTimeout(()=>{stopRecognition(t);setTimeout(()=>{const heard=(t.finals.join(' ')+' '+t.partial).trim();S.spTest=null;
+ setTimeout(()=>{stopRecognition(t);setTimeout(()=>{mergePartial(t);const heard=t.finals.join(' ').trim();S.spTest=null;
   if(heard){speechOk=true;speechErr='';out.textContent=`Speech-to-text works (${t.rk=='dict'?'Claude dictation':'browser speech service'}). Heard: “${heard}”`}
-  else out.textContent=speechErr?(SR_MSG[speechErr]||'Speech-to-text error: '+speechErr):'Nothing was turned into text. Check that the right microphone is selected, speak a little louder, and make sure you are online.';
+  else out.textContent=speechErr?speechMsg(speechErr):(phoneAdvice()||('Nothing was turned into text in '+browserName()+'. '+(IS_MOBILE?'Speak clearly, close other apps that use the microphone, and make sure you are online.':'Check that the right microphone is selected, speak a little louder, and make sure you are online.')));
   renderChecklist()},1000)},6000);
 }
 $('#btnSpTest').onclick=testSpeech;
 function renderRT(){const el=$('#rt'),a=S.cur;if(!a||S.phase!='answer'||!+settings.rt||a.kind){el.hidden=true;return}el.hidden=false;
  const v=a.vis,f=Math.max(v.face,1),u=a.au,W=words(a.finals.join(' ')+' '+(a.partial||'')).length,sp=(u.first!=null&&u.last!=null?(u.last-u.first)/1000:0)+(a.speakMs||0)/1000,wpm=sp>5?Math.round(W/(sp/60)):null;
- el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/uh <b>${u.fill||0}</b></span><span>Pauses <b>${u.pauses||0}</b></span>`}
+ el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/uh <b>${an?u.fill||0:'–'}</b></span><span>Pauses <b>${an?u.pauses||0:'–'}</b></span>`}
 setInterval(renderRT,500);
 window.__pcic={AU,get qs(){return S.qs},get cur(){return S.cur},get calib(){return calib},gazeClass:g=>gazeClass(g)};
 /* ---------- recording ---------- */
@@ -1164,7 +1183,7 @@ async function askQuestion(){
  await speak(q.text);if(tk!==S.token||S.phase!='prep')return;
  const prep=q.prep||settings.prep;
  runTimer(prep,'Preparation time','var(--brand)',()=>{if(S.phase!='prep'||tk!==S.token)return;
-  if(CAP.dictation){S.phase='wait';drawTimer(0,1,'Time to answer: press Start','var(--rec)');$('#btnAnswer').textContent='Start answering';$('#btnAnswer').classList.add('rec');qnote('In this view the microphone starts when you press the button.')}
+  if(CAP.dictation||IS_MOBILE){S.phase='wait';drawTimer(0,1,'Time to answer: press Start','var(--rec)');$('#btnAnswer').textContent='Start answering';$('#btnAnswer').classList.add('rec');qnote(IS_MOBILE?'On a phone, tap “Start answering” to switch the microphone on.':'In this view the microphone starts when you press the button.')}
   else startAnswer()});
 }
 function startAnswer(){
@@ -1187,7 +1206,7 @@ async function finish(){
  S.phase='scoring';S.token++;clearInterval(S.tick);stopSpeak();show('pDone');
  await sleep(1800);
  const ans=S.answers.filter(Boolean);
- for(const a of ans){if(a.partial&&!a.finals.join(' ').endsWith(a.partial)){a.finals.push(a.partial);a.partial=''}}
+ for(const a of ans)mergePartial(a);
  const idA=ans.find(a=>a.kind=='id');S.idShot=idA?(idA.shot||idA.shotLate):null;
  const rep=buildReport(ans);S.videos=ans.filter(a=>!a.kind).map(a=>a.video?{url:a.video,ext:a.vext}:null);rep.live=true;S.lastReport=rep;
  const saved=JSON.parse(JSON.stringify(rep));delete saved.live;history.unshift(saved);history=history.slice(0,20);store.set('history',history);
@@ -1325,7 +1344,7 @@ function listenTurn(a,maxSec){return new Promise(resolve=>{
    if(u.first!=null&&u.last!=null&&u.last>u.first)a.speakMs+=u.last-u.first+600;else if(a.firstText&&a.lastText&&a.lastText>a.firstText)a.speakMs+=a.lastText-a.firstText+1000;
    if(a.lat==null&&(a.finals.length>startIdx||a.partial))a.lat=u.first!=null?u.first/1000:a.firstText?(a.firstText-t0)/1000:null}
   if(S.cur===a)S.cur=null;
-  const text=(a.finals.slice(startIdx).join(' ')+' '+(a.partial||'')).trim();if(a.partial){a.finals.push(a.partial);a.partial=''}
+  mergePartial(a);const text=a.finals.slice(startIdx).join(' ').trim();
   if(text)L.log.push({who:'me',text});renderLog();resolve({why,text})};
  const begin=()=>{if(started||done||!L.on)return;started=true;clearTimeout(L.turn&&L.turn.wait);$('#lTalk').hidden=true;$('#lDone').hidden=false;
   a.t0=t0=performance.now();S.cur=a;S.phase='answer';startRecognition(a);lStatus('listen','Listening…');
@@ -1333,7 +1352,7 @@ function listenTurn(a,maxSec){return new Promise(resolve=>{
    $('#lClock').textContent='Interview time '+fmt((now-L.start)/1000);
    if(spoke&&lastV&&now-lastV>2600)end('ok');else if(!spoke&&now-t0>9000)end('silent');else if(now-t0>maxSec*1000)end('long')},200)};
  L.turn={finish:()=>end('done'),begin,wait:0};
- if(CAP.dictation){lStatus('idle','Your turn: press Answer or Space');$('#lTalk').hidden=false;L.turn.wait=setTimeout(()=>{if(!started)end('silent')},20000)}
+ if(CAP.dictation||IS_MOBILE){lStatus('idle',IS_MOBILE?'Your turn: tap Answer':'Your turn: press Answer or Space');$('#lTalk').hidden=false;L.turn.wait=setTimeout(()=>{if(!started)end('silent')},20000)}
  else begin();
 })}
 function ruleFollowUp(text,q){
@@ -1458,7 +1477,7 @@ function evalAnswer(a){
  let span=a.speakMs?a.speakMs/1000:Math.max(aSpan,tSpan);if(!span||W/(span/60)>230)span=durS;
  let wpm=span>3&&a.rk!='typed'?W/(span/60):null;if(wpm>250)wpm=null;r.wpm=wpm&&Math.round(wpm);r.longP=u.n?u.longP:null;r.latency=a.lat!=null?Math.round(a.lat*10)/10:u.first!=null?Math.round(u.first/100)/10:null;
  const vocalTx=(n.match(/\b(um+|uh+|erm+|er|hmm+|ah+|eh)\b/g)||[]).length,lexF=(n.match(/\b(you know|i mean|basically|actually|kind of|sort of)\b/g)||[]).length;
- const vocal=(u.fill||0)+vocalTx,mins=Math.max(span,1)/60;r.hes=vocal;r.lexF=lexF;r.fillers=vocal+lexF;r.pauses=u.n?(u.pauses||0):null;
+ const vocal=(u.fill||0)+vocalTx,mins=Math.max(span,1)/60;r.hes=u.n||vocalTx?vocal:null;r.lexF=lexF;r.fillers=vocal+lexF;r.pauses=u.n?(u.pauses||0):null;
  const rate=wpm==null?0.6:wpm>=105&&wpm<=170?1:wpm>=90&&wpm<=190?0.75:wpm>=70?0.5:0.3;
  const ppm=u.n?(u.pauses||0)/mins:null,pause=ppm==null?0.7:ppm<2?1:ppm<4?0.8:ppm<6?0.6:0.4;
  const hpm=u.n?vocal/mins:null;r.hpm=hpm;const hes=hpm==null?(vocalTx?0.7:0.85):hpm<1.5?1:hpm<3?0.75:hpm<5?0.5:0.3;
@@ -1537,7 +1556,8 @@ function buildReport(ans){
  checks.filter(c=>!c.ok).forEach(c=>pri.unshift(c.msg));
  const latV=per.map(p=>p.latency).filter(x=>x!=null);
  const hpmV=ansd.map(p=>p.hpm).filter(x=>x!=null);
- return{hes:ansd.reduce((t,p)=>t+(p.hes||0),0),hpm:hpmV.length?avg(hpmV):null,lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
+ const hesV=ansd.filter(p=>p.hes!=null);
+ return{hes:hesV.length?hesV.reduce((t,p)=>t+p.hes,0):null,hpm:hpmV.length?avg(hpmV):null,lat:latV.length?Math.round(avg(latV)*10)/10:null,checks,docSum,docs:docSnap(),date:new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),profile:Object.assign({},profile),n:per.length,per,cats,cred:Math.round(cred),eng,engScore:Math.round(engScore),cam,pres:pres==null?null:Math.round(pres),overall,outcome,band,risks,pri:pri.slice(0,5)};
 }
 
 /* ---------- report ---------- */
@@ -1551,7 +1571,7 @@ function renderReport(rep){
  <div class="big">${rep.overall}<small>out of 100</small></div>
  <div class="subs"><div><span>Credibility (50%)</span><b>${rep.cred}/100</b></div><div><span>Spoken English (30%)</span><b>${rep.engScore}/100</b></div><div><span>Camera &amp; conduct (20%)</span><b>${rep.pres==null?'not measured':rep.pres+'/100'}</b></div><div><span>Estimated speaking level</span><b>${rep.band==null?'–':'IELTS ≈ '+rep.band.toFixed(1)}</b></div></div></div>`;
  h+=`<div class="cols"><div class="card"><h3>Credibility topics</h3>${rep.cats.length?rep.cats.map(c=>row(c.label,c.score/10,c.score.toFixed(1))).join(''):'<p class="muted">No topic questions answered.</p>'}<p class="small muted">Out of 10. Below 4.5 on a main topic makes a resit likely.</p></div>
- <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.hes!=null&&rep.eng.fluency!=null?`<p class="small" style="margin:10px 0 0">Hesitation sounds (um, uh, hmm): <b>${rep.hes}</b>${rep.hpm!=null?`, about ${rep.hpm.toFixed(1)} a minute`:''}. Measured from the audio, because speech-to-text leaves these sounds out.</p>`:''}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
+ <div class="card"><h3>Spoken English</h3>${rep.eng.fluency==null?'<p class="muted">No speech captured.</p>':row('Fluency',rep.eng.fluency)+row('Vocabulary range',rep.eng.lexical)+row('Sentence variety',rep.eng.structure)+row('Clarity',rep.eng.clarity)}${rep.hes!=null&&rep.eng.fluency!=null?`<p class="small" style="margin:10px 0 0">Hesitation sounds (um, uh, hmm): <b>${rep.hes}</b>${rep.hpm!=null?`, about ${rep.hpm.toFixed(1)} a minute`:''}. Measured from the audio, because speech-to-text leaves these sounds out.</p>`:''}${rep.mode=='live'&&rep.lat!=null?`<p class="small" style="margin:10px 0 0">Average time to start answering: <b>${rep.lat}s</b>${rep.lat>4?'. In a live interview, start with a short direct answer to avoid long silences.':''}</p>`:''}<p class="small muted">${rep.eng.fluency!=null&&rep.hes==null?'Hesitation sounds and pauses were not measured on this device (on phones the microphone is used by speech-to-text). ':''}Estimated from the transcript and the audio. The speaking level is a rough guide, not an IELTS result.</p></div>
  <div class="card"><h3>Camera &amp; conduct</h3>${rep.cam?(rep.cam.camEye!=null?row('Looking into the camera',rep.cam.camEye):'')+row('Eye contact overall',rep.cam.eye)+row('Eyes up, not reading',1-rep.cam.down)+row('Framing',rep.cam.framing)+(rep.cam.posture!=null?row('Posture',rep.cam.posture):'')+row('In frame',rep.cam.visible)+(rep.cam.camEye!=null?`<p class="small muted">Eyes on the camera ${pct(rep.cam.camEye)}, on the screen ${pct(rep.cam.screen)}, down ${pct(rep.cam.down)}, away ${pct(rep.cam.away)}. More than 30% looking down can look like reading notes.</p>`:''):'<p class="muted">The camera wasn’t used. Open the app file in Chrome or Edge to include eye contact, framing and posture.</p>'}</div></div>`;
  if(rep.checks&&rep.checks.length){const img=rep.live&&S.idShot?`<img src="${S.idShot}" alt="Passport check snapshot" style="width:100%;max-width:340px;border-radius:10px;display:block;margin-top:12px">`:'';
   h+=`<div class="card" style="margin-top:18px"><h3>Audio and identity checks</h3><ul class="flags">${rep.checks.map(c=>`<li>${c.ok?'✓':'⚠'} ${esc(c.msg)}</li>`).join('')}</ul>${img}</div>`}
@@ -1636,8 +1656,9 @@ if(window.claude&&typeof window.claude.use=='function'){
 /* ---------- start ---------- */
 $('#modText').value=modText;renderLog();bindSettings();bindProfile();bindDocs();renderDocFacts();renderAiQs();renderModule();renderChips(null);renderChecklist();
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-if(window.claude&&typeof window.claude.use=='function'){const n=$('#envNote');n.hidden=false;n.textContent='Inside this Claude page the camera and microphone are usually blocked. Try the camera button; if it fails, practise here without the camera and use AI examiner marking, or open the downloaded app file in Chrome or Edge for the full camera check.';$('#btnBegin').disabled=false;$('#btnBegin').textContent='Begin without camera'}
-else if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){const n=$('#envNote');n.hidden=false;n.textContent='This browser cannot turn speech into text. Use Chrome or Edge for transcripts; otherwise you can type your answers.'}
+if(window.claude&&typeof window.claude.use=='function'){const n=$('#envNote');n.hidden=false;n.textContent=(IS_MOBILE?'On a phone, speech-to-text does not work inside the Claude app: open https://sailendraneupane.com.np/interview/ in Chrome or Safari instead. ':'')+'Inside this Claude page the camera and microphone are usually blocked. Try the camera button; if it fails, practise here without the camera and use AI examiner marking, or open the downloaded app file in Chrome or Edge for the full camera check.';$('#btnBegin').disabled=false;$('#btnBegin').textContent='Begin without camera'}
+else if(phoneAdvice()||!(window.SpeechRecognition||window.webkitSpeechRecognition)){const n=$('#envNote');n.hidden=false;n.textContent=phoneAdvice()||(IS_MOBILE?'This browser cannot turn speech into text. Open the link in Chrome on Android or Safari on iPhone.':'This browser cannot turn speech into text. Use Chrome or Edge for transcripts; otherwise you can type your answers.');$('#lNote').textContent=n.textContent}
+else if(IS_MOBILE){const n=$('#envNote');n.hidden=false;n.textContent='On a phone, speech-to-text needs the microphone to itself. You will tap “Start answering” for each answer, and um/uh sounds and pauses are not measured (recordings have no sound). For the full analysis, use a laptop. Press Test speech first.'}
 route();
 }
 </script>
