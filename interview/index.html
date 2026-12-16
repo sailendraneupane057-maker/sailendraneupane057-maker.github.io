@@ -275,8 +275,9 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
         <label class="f">Voice speed<select id="sRate"><option value="0.85">Slow</option><option value="0.95">Normal</option><option value="1.05">Brisk</option></select></label>
         <label class="f">Read questions aloud<select id="sRead"><option value="0">No, on screen only (like CAS Shield)</option><option value="1">Yes</option></select></label>
         <label class="f wide">Speech-to-text accent<select id="sSr"><option value="en-IN">English (South Asia): best for Nepali accents</option><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option></select></label>
+        <label class="f wide">Speech-to-text input<select id="sSrB"><option value="0">Normal microphone (recommended)</option><option value="1">Boosted, for very quiet voices (Chrome or Edge on a computer; try only if words are missed)</option></select></label>
         <label class="f wide">Online grammar check<select id="sLt"><option value="1">On: answers are also sent to LanguageTool’s free checker</option><option value="0">Off: built-in grammar rules only</option></select></label>
-        <label class="f wide">Live feedback while answering<select id="sRt"><option value="1">Show camera eye contact, pace, um/uh and pauses</option><option value="0">Hide, like the real interview</option></select></label>
+        <label class="f wide">Live feedback while answering<select id="sRt"><option value="1">Show camera eye contact, pace, um/uh, pauses and coughs</option><option value="0">Hide, like the real interview</option></select></label>
         <label class="f wide">Start with the audio check and passport declaration<select id="sId"><option value="1">Yes, as in CAS Shield</option><option value="0">No</option></select></label>
       </div>
       <p class="small muted" style="margin:14px 0 0">Real CAS Shield timings vary by university. Match these to what your invitation says.</p>
@@ -398,7 +399,7 @@ CSV with a header row: category,question,prep,answer,keywords</pre>
       <tr><td>Camera and conduct</td><td class="n">20%</td><td>Eye contact with the screen, framing and distance, upright posture, staying in frame. Looking down often, glancing aside or a second face are flagged.</td></tr>
       </tbody></table></div>
       <p class="small muted">Practice outcome: 70 or more with no weak topic and no risk signal is a likely pass; 55 to 69, or a weak topic, is borderline (resit likely); below 55 is a likely fail. A second person in frame or leaving the camera is marked as a conduct failure.</p>
-      <p class="small muted">Deductions come off the overall score: 0.5 for each um/uh/hmm (up to 10), 1 for each pause of 1.5–3 seconds and 2 for longer ones (up to 10), 1 for each slow start over 5 seconds (up to 5) and 1 for each grammar mistake (up to 15).</p>
+      <p class="small muted">Deductions come off the overall score: 0.5 for each um/uh/hmm (up to 10), 0.5 for each cough, throat-clear or similar noise (up to 5), 1 for each pause of 1.5–3 seconds and 2 for longer ones (up to 10), 1 for each slow start over 5 seconds (up to 5) and 1 for each grammar mistake (up to 15).</p>
       <p class="small muted">If you add an SOP and CV on the Candidate tab, every answer is also checked against them. A contradiction (a different GPA or years of experience, for example) counts as a risk signal, and answers recited word for word are flagged.</p>
       <p class="small muted">These are automated estimates to guide practice, not an official decision. People mark the real interview.</p>
     </div>
@@ -791,7 +792,7 @@ function parseModule(raw){
 }
 
 /* ---------- state ---------- */
-const DEF={count:16,order:'cover',prep:15,ans:0,mode:'strict',voice:'',rate:0.95,read:0,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:'',lt:1,srLang:'en-IN'};
+const DEF={count:16,order:'cover',prep:15,ans:0,mode:'strict',voice:'',rate:0.95,read:0,docq:1,idcheck:1,liveN:10,liveFu:2,liveAi:1,rt:1,liveTopic:'',lt:1,srLang:'en-IN',srBoost:0};
 let settings=Object.assign({},DEF,store.get('settings.v4',{}));
 let modText=store.get('moduleText.v4',SAMPLE);
 let QUESTIONS=[];try{QUESTIONS=parseModule(modText)}catch(e){QUESTIONS=parseModule(SAMPLE)}
@@ -831,7 +832,7 @@ $('#modApply').onclick=()=>applyModule($('#modText').value);
 $('#modSample').onclick=()=>applyModule(SAMPLE,'the YSJU question bank');
 $('#modFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyModule(String(r.result),f.name);r.readAsText(f);e.target.value=''};
 function bindSettings(){
- const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',sSr:'srLang',sLt:'lt',lTopic:'liveTopic'};
+ const map={sCount:'count',sOrder:'order',sPrep:'prep',sAns:'ans',sMode:'mode',sVoice:'voice',sRate:'rate',sRead:'read',sDocq:'docq',sId:'idcheck',lN:'liveN',lFu:'liveFu',lAi:'liveAi',sRt:'rt',sSr:'srLang',sSrB:'srBoost',sLt:'lt',lTopic:'liveTopic'};
  for(const [id,k] of Object.entries(map)){const el=$('#'+id);el.value=String(settings[k]);
   el.onchange=()=>{let v=el.value;if(['count','prep','ans','rate','read','docq','idcheck','liveN','liveFu','liveAi','rt','lt'].includes(k))v=+v;if(k=='prep')v=clamp(v,0,120);if(k=='ans')v=v>0?clamp(v,20,300):0;settings[k]=v;store.set('settings.v4',settings);renderModule()}}}
 
@@ -932,7 +933,7 @@ function audioFrame(x,sr){
  else if(AU.stableMs>0&&AU.gap==0&&f0>0){AU.gap=1;AU.stableMs+=ms}
  else{if(AU.stableMs>=270&&AU.stableMs<=3500)fillerEvent(AU.stableMs,AU.prevF0);AU.stableMs=0;AU.gap=0}
  AU.prevF0=f0;
- burstStep(loud,f0,ms);
+ burstStep(loud,f0,ms);noiseStep(db,loud,f0,ms);
  const a=S.cur;if(a&&S.phase=='answer'){const u=a.au,t=performance.now()-a.t0;u.n++;
   if(speech){u.voiced+=ms;u.lvl+=db;u.lvlN++;
    if(u.first==null){u.first=t;u.segs=1}
@@ -944,6 +945,16 @@ function fillerEvent(dur,f0,kind){const start=AU.clock-dur;
  // one hesitation such as "u-mmm" can break into two stable parts: count it once
  if(kind!='rep'&&AU.lastFillEnd!=null&&start-AU.lastFillEnd<350){AU.lastFillEnd=AU.clock;const a=S.cur;if(a&&S.phase=='answer')a.au.fillMs+=dur;return}
  AU.lastFillEnd=AU.clock;AU.dbg.fill++;AU.dbg.fills.push(Math.round(dur));const a=S.cur;if(a&&S.phase=='answer'){a.au.fill++;a.au.fillMs+=dur;if(kind=='rep')a.au.rep=(a.au.rep||0)+1}}
+// coughs, throat-clearing, sneezes: a sudden loud burst of noise with no steady pitch
+function noiseStep(db,loud,f0,ms){
+ const pd=AU.pdb==null?db:AU.pdb;AU.pdb=db;const B=loud&&an?AU.bands:null;
+ const sl=B?(B[11]+B[12]+B[13]+B[14]+B[15])/5-(B[2]+B[3]+B[4]+B[5]+B[6])/5:0,z=AU.nz;
+ if(!z){if(B&&db-pd>=9&&db>=AU.floor+16)AU.nz={t0:AU.clock-ms,n:1,v:f0>0?1:0,sl,pk:db,j:db-pd};return}
+ if(B&&db>=Math.max(AU.floor+8,z.pk-26)){z.n++;if(f0>0)z.v++;z.sl+=sl;z.pk=Math.max(z.pk,db);if(z.n*ms>900)AU.nz=null;return}
+ AU.nz=null;const dur=z.n*ms,vf=z.v/z.n,msl=z.sl/z.n;
+ if(AU.dbg.nz)AU.dbg.nz.push([+(z.t0/1000).toFixed(2),Math.round(dur),+vf.toFixed(2),Math.round(msl),Math.round(z.pk-AU.floor),Math.round(z.j)]);
+ if(dur>=80&&dur<=750&&z.pk>=AU.floor+20&&vf<0.25&&msl>=-14&&z.j>=15)noiseEvent(dur,z.t0)}
+function noiseEvent(dur,t0){AU.dbg.noise=(AU.dbg.noise||0)+1;const a=S.cur;if(a&&S.phase=='answer'){const u=a.au;u.noise=(u.noise||0)+1;(u.noiseT||(u.noiseT=[])).push(Math.max(0,Math.round((performance.now()-a.t0-(AU.clock-t0))/1000)))}}
 function pitchNear(a,b){let r=Math.max(a,b)/Math.min(a,b);if(r>1.7)r/=2;return r<1.2}
 function burstStep(loud,f0,ms){
  if(loud){if(!AU.bu)AU.bu={t0:AU.clock-ms,ms:0,f:0,fn:0,B:new Float32Array(16),bn:0,db:0,n:0};const b=AU.bu;b.ms+=ms;b.n++;b.db+=AU.ring[AU.ring.length-1];
@@ -1145,21 +1156,30 @@ function startRecognition(a){
  if(CAP.dictation){a.rk='dict';a.dictTurn=(a.dictTurn||0)+1;dictTarget=a;try{CAP.dictation.start().catch(e=>{a.rk='typed';if(!L.on)showTyped(true);speechFail(e&&e.code||'unavailable')})}catch(e){a.rk='typed';if(!L.on)showTyped(true);speechFail('unavailable')}return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){a.rk='typed';if(!L.on)showTyped(true);speechFail('no-api');return}
- a.rk='web';a.srEnded=false;let alive=true,base=a.finals.slice(),useT=false,v0=AU.voiceMs||0,n0=a.finals.length,chk=0;const r=new SR();r.lang=settings.srLang||'en-IN';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
- r.onresult=e=>{const fin=[];let interim='';
-  for(let i=0;i<e.results.length;i++){const res=e.results[i],tx=(res[0].transcript||'').trim();if(!tx)continue;if(res.isFinal){fin.push(tx);if(i>=e.resultIndex&&res[0].confidence>0)a.confs.push(res[0].confidence)}else interim+=' '+tx}
-  const lo=x=>x.toLowerCase(),clean=fin.filter((t,i)=>!fin.slice(i+1).some(u=>lo(u).startsWith(lo(t))));
-  a.finals=base.concat(clean);interim=interim.trim();const last=lo(clean[clean.length-1]||'');a.partial=interim&&!(last&&(last.endsWith(lo(interim))||last.startsWith(lo(interim))))?interim:'';
-  stamp(a);if(S.cur===a||S.spTest===a)renderLive(a)};
- r.onerror=e=>{if(useT&&!['no-speech','aborted'].includes(e.error)){SRT.use=false;return}if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){alive=false;a.rk='typed';if(S.cur===a&&!L.on)showTyped(true)}speechFail(e.error)};
- r.onend=()=>{if(alive){base=a.finals.slice();a.partial='';go()}else{a.srEnded=true;clearInterval(chk)}};
- const go=()=>{useT=!IS_MOBILE&&SRT.use&&!!AU.boost&&AU.boost.readyState=='live'&&!!ac&&ac.state=='running'&&stream&&stream.getAudioTracks().some(t=>t.readyState=='live');
-  if(useT){try{r.start(AU.boost);return}catch(e){useT=false;SRT.use=false}}r.start()};
- if(!IS_MOBILE&&SRT.use)chk=setInterval(()=>{if(!alive||!useT){clearInterval(chk);return}
-  if(a.finals.length>n0||a.partial){SRT.ok=true;clearInterval(chk);return}
-  if(!SRT.ok&&(AU.voiceMs||0)-v0>=1800){SRT.use=false;clearInterval(chk);try{r.stop()}catch(e){}}},700);
- a.stopRec=()=>{alive=false;clearInterval(chk);try{r.stop()}catch(e){}};
- try{go()}catch(e){a.rk='typed';showTyped(true)}
+ a.rk='web';a.srEnded=false;let alive=true,base=a.finals.slice(),useT=false,v0=AU.voiceMs||0,n0=a.finals.length,chk=0,fails=0,lastRes=performance.now(),vRes=AU.voiceMs||0,r=null;
+ const lo=x=>x.toLowerCase();
+ const make=()=>{const x=new SR();x.lang=settings.srLang||'en-IN';x.continuous=true;x.interimResults=true;x.maxAlternatives=1;
+  x.onresult=e=>{if(x!==r)return;const fin=[];let interim='';lastRes=performance.now();vRes=AU.voiceMs||0;
+   for(let i=0;i<e.results.length;i++){const res=e.results[i],tx=(res[0].transcript||'').trim();if(!tx)continue;if(res.isFinal){fin.push(tx);if(i>=e.resultIndex&&res[0].confidence>0)a.confs.push(res[0].confidence)}else interim+=' '+tx}
+   // Android Chrome repeats each final phrase as it grows ("I", "I have", "I have applied"): keep only the longest of such a run
+   const clean=IS_ANDROID?fin.filter((t,i)=>!(fin[i+1]&&lo(fin[i+1]).startsWith(lo(t)))):fin;
+   a.finals=base.concat(clean);interim=interim.trim();const last=lo(clean[clean.length-1]||'');a.partial=interim&&!(last&&(last.endsWith(lo(interim))||last.startsWith(lo(interim))))?interim:'';
+   stamp(a);if(S.cur===a||S.spTest===a)renderLive(a)};
+  x.onerror=e=>{if(x!==r)return;if(useT&&!['no-speech','aborted'].includes(e.error)){SRT.use=false;return}if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){alive=false;a.rk='typed';if(S.cur===a&&!L.on)showTyped(true)}speechFail(e.error)};
+  // a session can end on its own (silence, network, about a minute of talk): keep any half-heard phrase, then listen again at once
+  x.onend=()=>{if(x!==r)return;mergePartial(a);base=a.finals.slice();if(alive)go();else{a.srEnded=true;clearInterval(chk)}};
+  return x};
+ const go=()=>{if(!alive)return;r=make();lastRes=performance.now();vRes=AU.voiceMs||0;
+  useT=!IS_MOBILE&&+settings.srBoost===1&&SRT.use&&!!AU.boost&&AU.boost.readyState=='live'&&!!ac&&ac.state=='running'&&stream&&stream.getAudioTracks().some(t=>t.readyState=='live');
+  try{if(useT)r.start(AU.boost);else r.start();fails=0}catch(e){if(useT){SRT.use=false;useT=false;try{r.start();fails=0;return}catch(e2){}}
+   if(++fails<=6)setTimeout(go,250*fails);else{alive=false;a.srEnded=true;speechFail('network')}}};
+ chk=setInterval(()=>{if(!alive){clearInterval(chk);return}const now=performance.now(),heard=(AU.voiceMs||0)-vRes;
+  // boosted input gave nothing while you spoke: go back to the normal microphone, keeping what was heard
+  if(useT&&!SRT.ok){if(a.finals.length>n0||a.partial)SRT.ok=true;else if((AU.voiceMs||0)-v0>=3500){SRT.use=false;try{r.abort()}catch(e){}return}}
+  // recognition went quiet although you kept talking: restart it
+  if(an&&now-lastRes>9000&&heard>=4000){lastRes=now;vRes=AU.voiceMs||0;try{r.abort()}catch(e){}}},800);
+ a.stopRec=()=>{alive=false;clearInterval(chk);try{r&&r.stop()}catch(e){}};
+ go();
 }
 function stopRecognition(a){
  if(a.rk=='dict'&&CAP.dictation){const turn=a.dictTurn;CAP.dictation.stop().catch(()=>{}).then(()=>{setTimeout(()=>{if(dictTarget===a&&a.dictTurn===turn)dictTarget=null},1200)})}
@@ -1181,7 +1201,7 @@ function testSpeech(){
 $('#btnSpTest').onclick=testSpeech;
 function renderRT(){const el=$('#rt'),a=S.cur;if(!a||S.phase!='answer'||!+settings.rt||a.kind){el.hidden=true;return}el.hidden=false;
  const v=a.vis,f=Math.max(v.face,1),u=a.au,W=words(a.finals.join(' ')+' '+(a.partial||'')).length,sp=(u.first!=null&&u.last!=null?(u.last-u.first)/1000:0)+(a.speakMs||0)/1000,wpm=sp>5?Math.round(W/(sp/60)):null;
- el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/haa/hmm <b>${an?u.fill||0:'–'}</b></span><span>Pauses <b>${an?u.pauses||0:'–'}</b></span>`}
+ el.innerHTML=`<span>Camera eye contact <b>${v.face?pct(v.cam/f):'–'}</b></span><span>Looking down <b>${v.face?pct(v.down/f):'–'}</b></span><span>Pace <b>${wpm?wpm+' wpm':'–'}</b></span><span>Um/haa/hmm <b>${an?u.fill||0:'–'}</b></span><span>Pauses <b>${an?u.pauses||0:'–'}</b></span><span>Coughs/noises <b>${an?u.noise||0:'–'}</b></span>`}
 setInterval(renderRT,500);
 window.__pcic={AU,get qs(){return S.qs},get cur(){return S.cur},get calib(){return calib},gazeClass:g=>gazeClass(g)};
 /* ---------- recording ---------- */
@@ -1640,7 +1660,7 @@ function evalAnswer(a){
  const nRest=chains.reduce((t,c)=>t.replace(c,' '),n),nepW=(nRest.match(NEPR)||[]).concat(text.match(/[\u0900-\u097F]+/g)||[]),repT=chains.length;
  r.nepali=[...new Set(nepW.concat(chains.map(c=>c.split(/[\s,.]+/)[0]).filter(w=>NEPR.test(' '+w+' ')&&(NEPR.lastIndex=0,true))))];NEPR.lastIndex=0;
  const vocalTx=(n.match(/\b(um+|uh+|erm+|er|hmm+|hm+|mm+|ah+|aa+h*|ha+h+|haa+|aah+|eh)\b/g)||[]).length+nepW.length+Math.max(0,repT-(u.rep||0)),lexF=(n.match(/\b(you know|i mean|basically|actually|kind of|sort of)\b/g)||[]).length;
- const vocal=(u.fill||0)+vocalTx,mins=Math.max(span,1)/60;r.hes=u.n||vocalTx?vocal:null;r.lexF=lexF;r.fillers=vocal+lexF;r.pauses=u.n?(u.pauses||0):null;
+ const vocal=(u.fill||0)+vocalTx,mins=Math.max(span,1)/60;r.hes=u.n||vocalTx?vocal:null;r.lexF=lexF;r.fillers=vocal+lexF;r.noise=u.n?(u.noise||0):null;r.noiseT=u.noiseT||[];r.pauses=u.n?(u.pauses||0):null;
  const rate=wpm==null?0.6:wpm>=105&&wpm<=170?1:wpm>=90&&wpm<=190?0.75:wpm>=70?0.5:0.3;
  const ppm=u.n?(u.pauses||0)/mins:null,pause=ppm==null?0.7:ppm<2?1:ppm<4?0.8:ppm<6?0.6:0.4;
  const hpm=u.n?vocal/mins:null;r.hpm=hpm;const hes=hpm==null?(vocalTx?0.7:0.85):hpm<1.5?1:hpm<3?0.75:hpm<5?0.5:0.3;
@@ -1653,8 +1673,8 @@ function evalAnswer(a){
  r.structure=clamp(0.6*clamp((dens-1.5)/6)+0.4*tenses/3);
  r.gram=(a.gram||grammarRules(text)).map(e=>({bad:e.bad,fix:e.fix,why:e.why,src:e.src}));r.gramAcc=clamp(1-(r.gram.length/Math.max(W,1)*100)/6);
  {const pl=u.n?(u.pl||[]):null;r.pauseN=pl?{mid:pl.filter(x=>x<3000).length,long:pl.filter(x=>x>=3000).length}:null;
-  r.ded={hes:r.hes?r.hes*0.5:0,pause:r.pauseN?r.pauseN.mid+2*r.pauseN.long:0,start:r.latency!=null&&r.latency>5?1:0,gram:r.gram.length};
-  r.ded.total=Math.round((r.ded.hes+r.ded.pause+r.ded.start+r.ded.gram)*10)/10}
+  r.ded={hes:r.hes?r.hes*0.5:0,pause:r.pauseN?r.pauseN.mid+2*r.pauseN.long:0,start:r.latency!=null&&r.latency>5?1:0,gram:r.gram.length,noise:r.noise?r.noise*0.5:0};
+  r.ded.total=Math.round((r.ded.hes+r.ded.pause+r.ded.start+r.ded.gram+r.ded.noise)*10)/10}
  const conf=avg(a.confs);const vs=u.voiced/1000;const wpvs=vs>2?W/vs:null;
  r.clarity=clamp(conf!=null&&wpvs!=null?0.6*clamp((conf-0.6)/0.35)+0.4*clamp(wpvs/2):conf!=null?clamp((conf-0.6)/0.35):wpvs!=null?clamp(wpvs/2):0.7);
  r.quiet=u.lvlN>5&&u.lvl/u.lvlN<-42;
@@ -1662,6 +1682,7 @@ function evalAnswer(a){
  if(wpm&&wpm>190)r.tips.push(`You spoke very fast (about ${Math.round(wpm)} words a minute). Slow down so every word is clear.`);
  if(ppm!=null&&ppm>=4)r.tips.push(`${u.pauses} pauses of a second or more. Use the reading time to plan two or three points, then speak through them.`);
  if(hpm!=null&&hpm>=3)r.tips.push(`${vocal} hesitation sounds (um, uh, hmm), about ${Math.round(hpm)} a minute. Pause silently instead of filling the gap.`);
+ if(r.noise>=2)r.tips.push(`Coughing, throat-clearing or similar noises ${r.noise} times (at ${r.noiseT.slice(0,4).map(t=>fmt(t)).join(', ')}). Keep water nearby and clear your throat before recording starts: repeated noises break up the answer and can make an assessor ask you to repeat.`);
  if(r.nepali.length)r.tips.push(`Nepali words slipped in (${r.nepali.slice(0,5).join(', ')}). Keep every answer in English: assessors hear “ani”, “haina” or “k” as hesitation. Pause silently instead.`);
  if(lexR>=4)r.tips.push(`${lexF} filler words (actually, basically, you know). Cut them; they make answers sound unsure.`);
  if(r.latency>6)r.tips.push(`You took ${r.latency}s to start. Begin with a direct one-line answer, then expand.`);
@@ -1707,10 +1728,10 @@ function buildReport(ans){
  const cam=camP.length?{eye:cm('eye'),camEye:cm('camEye'),screen:cm('screen'),away:cm('away'),framing:cm('framing'),posture:cm('posture'),visible:cm('visible'),down:cm('down'),multi:cm('multi'),light:cm('light'),smile:cm('smile')}:null;
  const pres=camP.length?100*avg(camP.map(p=>p.presence)):null;
  const base=Math.round(pres==null?(cred*0.5+engScore*0.3)/0.8:cred*0.5+engScore*0.3+pres*0.2);
- const D={hes:0,pause:0,start:0,gram:0},CNT={hes:0,mid:0,long:0,start:0,gram:0},DCAP={hes:10,pause:10,start:5,gram:15};let audioMeasured=false;
- ansd.forEach(p=>{if(!p.ded)return;for(const k in D)D[k]+=p.ded[k]||0;CNT.hes+=p.hes||0;if(p.pauseN){audioMeasured=true;CNT.mid+=p.pauseN.mid;CNT.long+=p.pauseN.long}CNT.start+=p.ded.start;CNT.gram+=p.gram.length});
+ const D={hes:0,pause:0,start:0,gram:0,noise:0},CNT={hes:0,mid:0,long:0,start:0,gram:0,noise:0},DCAP={hes:10,pause:10,start:5,gram:15,noise:5};let audioMeasured=false;
+ ansd.forEach(p=>{if(!p.ded)return;for(const k in D)D[k]+=p.ded[k]||0;CNT.hes+=p.hes||0;if(p.pauseN){audioMeasured=true;CNT.mid+=p.pauseN.mid;CNT.long+=p.pauseN.long}CNT.start+=p.ded.start;CNT.gram+=p.gram.length;CNT.noise+=p.noise||0});
  for(const k in D)D[k]=Math.min(DCAP[k],Math.round(D[k]*10)/10);
- const dedTotal=Math.min(35,Math.round(D.hes+D.pause+D.start+D.gram)),overall=Math.max(0,base-dedTotal);
+ const dedTotal=Math.min(35,Math.round(D.hes+D.pause+D.start+D.gram+D.noise)),overall=Math.max(0,base-dedTotal);
  const risks=[];per.forEach(p=>p.risks.forEach(x=>risks.push({n:p.n,t:x})));
  const weak=cats.filter(c=>CORE.concat(['living','visa','background']).includes(c.key)&&c.score<4.5);
  const conduct=cam&&(cam.multi>0.03||cam.visible<0.6);
@@ -1754,7 +1775,7 @@ function renderReport(rep){
   h+=`<div class="card" style="margin-top:18px"><h3>Audio and identity checks</h3><ul class="flags">${rep.checks.map(c=>`<li>${c.ok?'✓':'⚠'} ${esc(c.msg)}</li>`).join('')}</ul>${img}${idc&&img?'<p class="small muted" style="margin:10px 0 6px">Automatic passport detection can miss a photo page in poor light. If the passport photo is clearly visible in this snapshot, you can confirm it.</p><button class="btn ghost" id="idOk">The passport photo is visible in this snapshot</button>':''}</div>`}
  if(rep.ded){const d=rep.ded,c=rep.cnt||{},line=(lab,detail,pts,cap)=>`<tr><td>${lab}</td><td>${detail}</td><td class="n">${pts?'−'+pts:'0'}</td><td class="n muted">max ${cap}</td></tr>`;
   h+=`<div class="card" style="margin-top:18px"><h3>Deductions</h3><div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>What</th><th>Count</th><th>Marks</th><th>Limit</th></tr></thead><tbody>
-   ${d.audio?line('Hesitation sounds (um, uh, hmm, haa, ke-ke, ani)',`${c.hes} × 0.5`,d.hes,10)+line('Pauses while answering',`${c.mid} of 1.5–3 s × 1, ${c.long} over 3 s × 2`,d.pause,10):`<tr><td>Hesitation sounds and pauses</td><td colspan="3" class="muted">Not measured on this device (needs a laptop microphone)</td></tr>`}
+   ${d.audio?line('Hesitation sounds (um, uh, hmm, haa, ke-ke, ani)',`${c.hes} × 0.5`,d.hes,10)+line('Pauses while answering',`${c.mid} of 1.5–3 s × 1, ${c.long} over 3 s × 2`,d.pause,10)+line('Coughs, throat-clearing and other noises',`${c.noise||0} × 0.5`,d.noise||0,5):`<tr><td>Hesitation sounds and pauses</td><td colspan="3" class="muted">Not measured on this device (needs a laptop microphone)</td></tr>`}
    ${line('Slow start (over 5 s before speaking)',`${c.start} × 1`,d.start,5)}${line('Grammar mistakes',`${c.gram} × 1`,d.gram,15)}
    <tr><td><b>Total</b></td><td></td><td class="n"><b>−${d.total}</b></td><td class="n muted">max 35</td></tr></tbody></table></div>
    <p class="small muted" style="margin:10px 0 0">Taken off the overall score: ${rep.base} − ${d.total} = ${rep.overall}. Very short “uh” sounds (under about a third of a second) may not be counted.</p></div>`}
@@ -1773,7 +1794,7 @@ function renderReport(rep){
   if(lv)h+=`<div class="card" style="margin-top:18px"><h3>Recording of the whole interview</h3><video controls playsinline src="${lv.url}" style="width:100%;max-width:560px;border-radius:10px;background:#000;margin-top:10px;display:block"></video><a class="btn ghost" style="margin-top:10px" href="${lv.url}" download="live-interview.${lv.ext}">Download video</a>${IS_MOBILE&&MIC.mode=='sr'?'<p class="small muted" style="margin:6px 0 0">No sound: this phone could not share the microphone with speech-to-text.</p>':''}</div>`}
  h+=`<h3 style="margin:28px 0 6px;font-size:22px">Question by question</h3>`;
  h+=rep.per.map((p,i)=>{const sc=p.content??0;const col=sc>=7?'var(--ok)':sc>=4.5?'var(--warn)':'var(--bad)';const vd=vids[i];
-  const ms=[p.ded&&p.ded.total?'−'+p.ded.total+' deductions':'',p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.pauses!=null?p.pauses+' pauses':'',p.hes!=null&&p.answered?p.hes+' um/uh':'',p.cam?'camera eye contact '+pct(p.cam.camEye??p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
+  const ms=[p.ded&&p.ded.total?'−'+p.ded.total+' deductions':'',p.src?'About your '+p.src:'',p.dur!=null?p.dur+'s'+(p.timedOut?' (time ran out)':''):'',p.words+' words',p.wpm?p.wpm+' words/min':'',p.pauses!=null?p.pauses+' pauses':'',p.noise?p.noise+(p.noise>1?' coughs/noises':' cough/noise'):'',p.hes!=null&&p.answered?p.hes+' um/uh':'',p.cam?'camera eye contact '+pct(p.cam.camEye??p.cam.eye):'',p.cam?'looking down '+pct(p.cam.down):''].filter(Boolean);
   const fb=[...p.risks.map(x=>'⚠ '+x),...p.flags,...(p.doc?p.doc.checks.map(x=>'Check: '+x):[]),...p.tips];
   return`<details class="qa"${i==0?' open':''}><summary><span class="qn">Q${p.n}</span><span class="qtt">${esc(p.q)}</span><span class="pill" style="background:${col}">${sc.toFixed(1)}/10</span></summary><div class="qbody">
   <div class="mrow"><span>${esc(CATS[p.cat].label)}</span>${ms.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
