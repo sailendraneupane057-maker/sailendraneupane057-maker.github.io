@@ -24,7 +24,7 @@
 <meta name="twitter:title" content="Sailendra Neupane – Forester in Nepal">
 <meta name="twitter:description" content="Forester from Nepal: 50+ community forest operational plans across 7 districts, forest inventory, GIS mapping and research. Open to new forestry and GIS roles.">
 <meta name="twitter:image" content="https://sailendraneupane.com.np/images/og-image.jpg">
-<meta name="theme-color" content="#1f6b4a">
+<meta name="theme-color" content="#264d3f">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b4a'/%3E%3Cpath d='M32 10c11 8 16 16 16 24a16 16 0 0 1-32 0c0-8 5-16 16-24z' fill='%23cfe8d8'/%3E%3Cpath d='M32 56V30' stroke='%231f6b4a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://sailendraneupane.com.np/#website", "url": "https://sailendraneupane.com.np/", "name": "Sailendra Neupane", "inLanguage": ["en", "ne"], "publisher": {"@id": "https://sailendraneupane.com.np/#person"}}, {"@type": "ProfilePage", "@id": "https://sailendraneupane.com.np/#profile", "url": "https://sailendraneupane.com.np/", "name": "Sailendra Neupane – Forester in Nepal", "isPartOf": {"@id": "https://sailendraneupane.com.np/#website"}, "mainEntity": {"@id": "https://sailendraneupane.com.np/#person"}, "dateModified": "2026-11-25T20:50:00+05:45"}, {"@type": "Person", "name": "Sailendra Neupane", "alternateName": "शैलेन्द्र न्यौपाने", "url": "https://sailendraneupane.com.np/", "image": "https://sailendraneupane.com.np/images/portrait.jpg", "jobTitle": "Forester", "description": "Forester from Nepal who prepares community forest operational plans, leads forest inventories and builds GIS maps for community forest user groups.", "email": "mailto:sailendraneupane057@gmail.com", "nationality": "Nepal", "address": {"@type": "PostalAddress", "addressCountry": "NP"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Purbanchal University College of Environment and Forestry"}, "knowsAbout": ["Community forestry", "Forest inventory", "Forest operational plans", "GIS", "QGIS", "ArcGIS", "R", "KoboToolbox", "Forest carbon"], "sameAs": ["https://orcid.org/0009-0008-0363-6246"], "@id": "https://sailendraneupane.com.np/#person", "hasOccupation": {"@type": "Occupation", "name": "Forester", "occupationLocation": {"@type": "Country", "name": "Nepal"}, "skills": "Forest inventory, community forest operational plans, GIS, QGIS, ArcGIS, R, KoboToolbox"}}]}</script>
@@ -36,16 +36,17 @@
 /* Layout idea: a living field notebook. One orchestrated moment: a tree grows
    in the hero and sways in the wind. Everything else stays quiet and precise. */
 :root{
-  --bg:#f1f4ee;
-  --surface:#ffffff;
-  --ink:#13221b;
-  --muted:#55655c;
-  --line:#d3dcd4;
-  --accent:#1f6b4a;
+  --bg:#ffffff;
+  --surface:#f7f1e6;
+  --ink:#1e2a2a;
+  --muted:#5e6b66;
+  --line:#e3dacb;
+  --accent:#264d3f;
   --accent-2:#b5892b;
+  --rhodo:#b23a48;
   --leaf-3:#6fae6a;
   --bark:#3b2f25;
-  --contour:rgba(31,107,74,.14);
+  --contour:rgba(38,77,63,.13);
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --body:"Source Serif 4",Georgia,"Times New Roman",serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -53,17 +54,29 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0d1612; --surface:#14201a; --ink:#e3ebe6; --muted:#9bb0a5; --line:#24352d;
-    --accent:#6cc497; --accent-2:#dcb45c; --leaf-3:#3f8f5f; --bark:#a8957f;
-    --contour:rgba(108,196,151,.13); color-scheme:dark;
+    --bg:#0d1512; --surface:#16211c; --ink:#edebe4; --muted:#a9b3ad; --line:#2a3a33;
+    --accent:#5fae8e; --accent-2:#d9a441; --rhodo:#e26a78; --leaf-3:#3f8f5f; --bark:#a8957f;
+    --contour:rgba(95,174,142,.13); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0d1612; --surface:#14201a; --ink:#e3ebe6; --muted:#9bb0a5; --line:#24352d;
-  --accent:#6cc497; --accent-2:#dcb45c; --leaf-3:#3f8f5f; --bark:#a8957f;
-  --contour:rgba(108,196,151,.13); color-scheme:dark;
+  --bg:#0d1512; --surface:#16211c; --ink:#edebe4; --muted:#a9b3ad; --line:#2a3a33;
+  --accent:#5fae8e; --accent-2:#d9a441; --rhodo:#e26a78; --leaf-3:#3f8f5f; --bark:#a8957f;
+  --contour:rgba(95,174,142,.13); color-scheme:dark;
 }
 
+
+.appcard{display:flex;gap:24px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px}
+.appcard>img{width:84px;height:84px;border-radius:18px;flex:none}
+.appbody h3{font-size:26px;letter-spacing:-.01em;color:var(--accent)}
+.appbody p{margin:.5em 0 0;max-width:60ch}
+.chips2{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.chips2 li{font-family:var(--mono);font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--bg)}
+.appbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.abtn{display:inline-block;padding:10px 18px;border-radius:12px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--display);font-weight:600}
+.abtn.p{background:var(--accent);color:var(--bg)}
+.abtn:hover{border-color:var(--rhodo);color:var(--rhodo)}.abtn.p:hover{background:var(--rhodo);color:#fff;border-color:var(--rhodo)}
+@media (max-width:640px){.appcard{flex-direction:column;padding:20px}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;overflow-x:hidden}
@@ -167,7 +180,7 @@ section.block{padding:88px 0;border-bottom:1px solid var(--line)}
 .banner{position:relative;height:clamp(320px,52vw,520px);overflow:hidden;border-bottom:1px solid var(--line);background:#0e1a24}
 .banner img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;will-change:transform;transform:translateZ(0)}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,20,.05) 30%,rgba(6,14,20,.72))}
-.banner .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:40px;color:#f3f6f2}
+.banner .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:40px;color:#f7f1e6}
 .banner blockquote{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(24px,3.4vw,42px);line-height:1.15;letter-spacing:-.015em;max-width:24ch;text-wrap:balance}
 .banner .label{color:rgba(243,246,242,.75);margin-top:14px}
 
@@ -179,7 +192,7 @@ section.block{padding:88px 0;border-bottom:1px solid var(--line)}
 .gallery figure.b{grid-column:span 2;grid-row:span 2}
 .gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter .6s}
 .gallery figure:hover img,.gallery figure:focus-visible img{transform:scale(1.06)}
-.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;color:#f3f6f2;font-size:14.5px;line-height:1.35;background:linear-gradient(180deg,transparent,rgba(6,14,10,.78));transform:translateY(30%);opacity:.0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;color:#f7f1e6;font-size:14.5px;line-height:1.35;background:linear-gradient(180deg,transparent,rgba(6,14,10,.78));transform:translateY(30%);opacity:.0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
 .gallery figcaption small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.8;margin-top:3px}
 .gallery figure:hover figcaption,.gallery figure:focus-visible figcaption{transform:none;opacity:1}
 @media (hover:none){.gallery figcaption{transform:none;opacity:1}}
@@ -192,8 +205,8 @@ section.block{padding:88px 0;border-bottom:1px solid var(--line)}
 @keyframes lbIn{from{opacity:0}to{opacity:1}}
 .lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
 .lightbox img{max-width:min(1200px,100%);max-height:80vh;border-radius:8px;object-fit:contain}
-.lightbox figcaption{color:#e3ebe6;font-size:16px;text-align:center;max-width:70ch}
-.lightbox figcaption small{display:block;font-family:var(--mono);font-size:12px;color:#9bb0a5;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.lightbox figcaption{color:#edebe4;font-size:16px;text-align:center;max-width:70ch}
+.lightbox figcaption small{display:block;font-family:var(--mono);font-size:12px;color:#a9b3ad;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
 .lightbox button{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer}
 .lightbox button:hover{background:rgba(255,255,255,.18)}
 .lb-close{top:18px;right:18px}.lb-prev{left:18px;top:50%;transform:translateY(-50%)}.lb-next{right:18px;top:50%;transform:translateY(-50%)}
@@ -415,7 +428,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .g-photo .bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.05)}
 .g-photo .main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s ease}
 .g-photo .main.ok{opacity:1}
-.g-photo .wait{position:absolute;inset:0;display:grid;place-items:center;color:#e3ebe6;font-family:var(--mono);font-size:12.5px}
+.g-photo .wait{position:absolute;inset:0;display:grid;place-items:center;color:#edebe4;font-family:var(--mono);font-size:12.5px}
 .g-photo .qn{position:absolute;left:10px;top:10px;font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.55);color:#fff;padding:3px 9px;border-radius:999px}
 .g-credit{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;word-break:break-word}
 .g-credit a{color:inherit}
@@ -566,7 +579,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <li><a href="#field" data-t="nav_field">Field</a></li>
         <li><a href="#trees" data-t="nav_trees">Trees</a></li>
         <li><a href="#writing" data-t="nav_writing">Writing</a></li>
-        <li><a href="app/" data-t="nav_app">App</a></li>
+        <li><a href="#app" data-t="nav_app">App</a></li>
         <li><a href="#contact" data-t="nav_contact">Contact</a></li>
       </ul>
     </nav>
@@ -683,7 +696,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="species" id="species"><!--pre-->
     <button type="button" class="flip reveal" aria-pressed="false" data-i="0">
       <span class="flip-inner">
-        <span class="face front"><svg class="leafart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C78 22 88 50 72 76 62 92 38 92 28 76 12 50 22 22 50 8z" fill="#1f6b4a" opacity=".9"></path><path d="M50 14V90M50 34l-14 10M50 34l14 10M50 52l-16 12M50 52l16 12M50 70l-12 9M50 70l12 9" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>
+        <span class="face front"><svg class="leafart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C78 22 88 50 72 76 62 92 38 92 28 76 12 50 22 22 50 8z" fill="#264d3f" opacity=".9"></path><path d="M50 14V90M50 34l-14 10M50 34l14 10M50 52l-16 12M50 52l16 12M50 70l-12 9M50 70l12 9" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>
           <span class="local">Sal</span>
           <span class="sci">Shorea robusta · साल (सखुवा)</span>
           <span class="tag">The king of the Terai forests</span>
@@ -805,9 +818,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </section>
 
+  <section class="block" id="app">
+    <div class="wrap">
+      <div class="sec-head reveal"><div><div class="num">07</div><h2 data-t="app_h">Software</h2></div><p data-t="app_p">Tools I build and use in my own forestry work.</p></div>
+      <div class="appcard reveal">
+        <img src="app/logo.png" alt="Nature Crest logo" width="84" height="84" loading="lazy">
+        <div class="appbody">
+          <h3 data-t="app_t">Nature Crest Data Analyzer</h3>
+          <p data-t="app_d">A web app for foresters in Nepal: field inventory and GPS, map making, community forest operational plan analysis, and Word and Excel reports, in English and Nepali.</p>
+          <ul class="chips2"><li data-t="app_c1">Field &amp; GPS</li><li data-t="app_c2">Map Studio</li><li data-t="app_c3">Analysis</li><li data-t="app_c4">Operational plan</li><li data-t="app_c5">Research &amp; tools</li></ul>
+          <div class="appbtns"><a class="abtn p" href="https://app.sailendraneupane.com.np/" data-t="app_open">Open the app</a><a class="abtn" href="app/" data-t="app_more">About the app</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="contact">
     <div class="wrap">
-      <div class="sec-head reveal"><div><div class="num">07</div><h2 data-t="contact_h">Contact</h2></div><p data-t="contact_p">Open to research collaborations, consultancy on community forest operational plans, and conservation projects.</p></div>
+      <div class="sec-head reveal"><div><div class="num">08</div><h2 data-t="contact_h">Contact</h2></div><p data-t="contact_p">Open to research collaborations, consultancy on community forest operational plans, and conservation projects.</p></div>
       <div class="contact">
         <form class="cform reveal" id="cform" novalidate>
           <div class="row2">
@@ -896,6 +924,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
    "Writing",
    "लेख"
   ],
+  "app_h": ["Software", "सफ्टवेयर"],
+  "app_p": ["Tools I build and use in my own forestry work.", "मैले आफ्नो वानिकी कामका लागि बनाएका र प्रयोग गर्ने उपकरणहरू।"],
+  "app_t": ["Nature Crest Data Analyzer", "नेचर क्रेस्ट डाटा एनालाइजर"],
+  "app_d": ["A web app for foresters in Nepal: field inventory and GPS, map making, community forest operational plan analysis, and Word and Excel reports, in English and Nepali.", "नेपालका वनकर्मीका लागि वेब एप: फिल्ड इन्भेन्टरी र GPS, नक्सा निर्माण, सामुदायिक वन कार्ययोजनाको विश्लेषण, र Word तथा Excel प्रतिवेदन, नेपाली र अंग्रेजी दुवैमा।"],
+  "app_c1": ["Field & GPS", "फिल्ड र GPS"], "app_c2": ["Map Studio", "नक्सा स्टुडियो"], "app_c3": ["Analysis", "विश्लेषण"], "app_c4": ["Operational plan", "कार्ययोजना"], "app_c5": ["Research & tools", "अनुसन्धान र उपकरण"],
+  "app_open": ["Open the app", "एप खोल्नुहोस्"],
+  "app_more": ["About the app", "एपको बारेमा"],
   "nav_app": [
    "App",
    "एप"
@@ -1902,7 +1937,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
    "en": "Sal",
    "ne": "साल (सखुवा)",
    "sci": "Shorea robusta",
-   "leaf": "#1f6b4a",
+   "leaf": "#264d3f",
    "front": [
     "The king of the Terai forests",
     "तराईका वनको राजा"
